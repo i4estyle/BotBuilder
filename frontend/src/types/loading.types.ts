@@ -4,37 +4,22 @@ export type LoadingLocale = 'th-TH' | 'en-US';
 
 export type LoadingPhase = 'idle' | 'loading' | 'completing' | 'done';
 
-export type LoadingStepStatus = 'pending' | 'active' | 'completed';
-
 export interface LoadingStepConfig {
-  code: string;
   threshold: number;
-  shortLabelTh: string;
-  shortLabelEn: string;
   labelTh: string;
   labelEn: string;
 }
 
-export interface LoadingMilestone {
-  code: string;
-  shortLabel: string;
-  detailLabel: string;
-  threshold: number;
-  status: LoadingStepStatus;
-}
-
 export interface LoadingMotionConfig {
   pointerLerp: number;
+  pointerEpsilon: number;
   maxTiltDeg: number;
-  maxShiftPx: number;
-  spotlightRadiusPx: number;
   ringRadius: number;
   ringCircumference: number;
 }
 
 export interface LoadingThemeConfig {
-  backdropColor: string;
-  backdropOverlay: string;
+  backdropSurface: string;
   medallionSurface: string;
   medallionBorder: string;
   medallionShadow: string;
@@ -48,19 +33,15 @@ export interface LoadingThemeConfig {
   brandRedSoft: string;
   textPrimary: string;
   textSecondary: string;
-  textMuted: string;
   trackColor: string;
   barFillGradient: string;
-  blobGreen: string;
-  blobRed: string;
-  spotlightColor: string;
   sheenColor: string;
-  dotHoverShadow: string;
-  dotActiveShadow: string;
+  haloColor: string;
 }
 
 export interface LoadingConfig {
   title: string;
+  kicker: string;
   badgeTextTh: string;
   badgeTextEn: string;
   ariaLabelTh: string;
@@ -83,22 +64,16 @@ export interface LoadingConfig {
 
 export interface UseAppLoadingReturn {
   surfaceRef: Ref<HTMLElement | null>;
-  currentProgress: Ref<number>;
-  roundedProgress: ComputedRef<number>;
+  roundedProgress: Ref<number>;
   formattedPercent: ComputedRef<string>;
-  ringDashOffset: ComputedRef<number>;
   phase: Ref<LoadingPhase>;
   isVisible: Ref<boolean>;
-  locale: Ref<LoadingLocale>;
+  currentStepIndex: Ref<number>;
+  currentStepLabel: ComputedRef<string>;
   badgeText: ComputedRef<string>;
   ariaLabel: ComputedRef<string>;
   progressAriaLabel: ComputedRef<string>;
-  displayedStepLabel: ComputedRef<string>;
-  isPreviewingStep: ComputedRef<boolean>;
-  hoveredStepCode: Ref<string | null>;
-  milestones: ComputedRef<readonly LoadingMilestone[]>;
   fadeDurationMs: number;
-  setHoveredStep: (code: string | null) => void;
   handlePointerMove: (event: PointerEvent) => void;
   handlePointerLeave: () => void;
 }
