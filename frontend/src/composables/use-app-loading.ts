@@ -5,28 +5,188 @@ import {
   APP_LOADING_COMPLETE_EVENT,
   LOADING_CONFIG,
 } from '@/constants/loading-constants';
-import type { LoadingPhase } from '@/types/loading.types';
+import type {
+  LoadingLocale,
+  LoadingMilestone,
+  LoadingPhase,
+  LoadingStepStatus,
+  UseAppLoadingReturn,
+} from '@/types/loading.types';
 
-export function useAppLoading() {
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
+}
+
+function resolveInitialLocale(): LoadingLocale {
+  try {
+    const stored = window.localStorage.getItem(LOADING_CONFIG.localeStorageKey);
+    if (stored === 'en-US' || stored === 'th-TH') return stored;
+  } catch {
+    return LOADING_CONFIG.defaultLocale;
+  }
+  return LOADING_CONFIG.defaultLocale;
+}
+
+function extractLocaleFromEvent(event: Event): LoadingLocale | null {
+  if (!(event instanceof CustomEvent)) return null;
+  const detail: unknown = event.detail;
+  if (typeof detail !== 'object' || detail === null || !('locale' in detail)) return null;
+  const candidate = (detail as { locale?: unknown }).locale;
+  if (candidate === 'en-US' || candidate === 'th-TH') return candidate;
+  return null;
+}
+
+export function useAppLoading(): UseAppLoadingReturn {
   const route = useRoute();
+  const surfaceRef = ref<HTMLElement | null>(null);
   const currentProgress = ref(0);
   const phase = ref<LoadingPhase>('loading');
   const isVisible = ref(true);
+  const locale = ref<LoadingLocale>(resolveInitialLocale());
+  const hoveredStepCode = ref<string | null>(null);
+
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isInteractivePointer =
+    !reducedMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const fadeDurationMs = reducedMotion ? 0 : LOADING_CONFIG.fadeDurationMs;
+
   let contentReady = !LOADING_CONFIG.contentRoutes.includes(route.path);
   let animationFrameId: number | undefined;
   let finishTimer: number | undefined;
   let completionStartedAt: number | undefined;
   let completionStartedProgress = 0;
 
-  const currentStep = computed(() =>
-    LOADING_CONFIG.steps.find((step) => currentProgress.value <= step.threshold),
-  );
-  const currentStepLabelTh = computed(() => currentStep.value?.labelTh ?? '');
-  const currentStepLabelEn = computed(() => currentStep.value?.labelEn ?? '');
+  let targetPx = 50;
+  let targetPy = 50;
+  let currentPx = 50;
+  let currentPy = 50;
+  let targetTiltX = 0;
+  let targetTiltY = 0;
+  let currentTiltX = 0;
+  let currentTiltY = 0;
+  let targetPointerOpacity = 0;
+  let currentPointerOpacity = 0;
 
-  const handleContentReady = (): void => {
+  const isEnglish = computed((): boolean => locale.value === 'en-US');
+
+  const roundedProgress = computed((): number => Math.round(currentProgress.value));
+
+  const formattedPercent = computed((): string => String(roundedProgress.value).padStart(2, '0'));
+
+  const badgeText = computed((): string =>
+    isEnglish.value ? LOADING_CONFIG.badgeTextEn : LOADING_CONFIG.badgeTextTh,
+  );
+
+  const statusLiveText = computed((): string =>
+    isEnglish.value ? LOADING_CONFIG.statusLiveEn : LOADING_CONFIG.statusLiveTh,
+  );
+
+  const ariaLabel = computed((): string =>
+    isEnglish.value ? LOADING_CONFIG.ariaLabelEn : LOADING_CONFIG.ariaLabelTh,
+  );
+
+  const progressAriaLabel = computed((): string =>
+    isEnglish.value ? LOADING_CONFIG.progressAriaLabelEn : LOADING_CONFIG.progressAriaLabelTh,
+  );
+
+  const milestones = computed((): readonly LoadingMilestone[] => {
+    const english = isEnglish.value;
+    const isFinished =
+      phase.value === 'completing' || phase.value === 'done' || currentProgress.value >= 100;
+    const foundIndex = LOADING_CONFIG.steps.findIndex(
+      (step) => currentProgress.value <= step.threshold,
+    );
+    const activeIndex = foundIndex === -1 ? LOADING_CONFIG.steps.length - 1 : foundIndex;
+
+    return LOADING_CONFIG.steps.map((step, index): LoadingMilestone => {
+      let status: LoadingStepStatus;
+      if (isFinished || index < activeIndex) {
+        status = 'completed';
+      } else if (index === activeIndex) {
+        status = 'active';
+      } else {
+        status = 'pending';
+      }
+
+      return {
+        code: step.code,
+        shortLabel: english ? step.shortLabelEn : step.shortLabelTh,
+        detailLabel: english ? step.labelEn : step.labelTh,
+        threshold: step.threshold,
+        status,
+      };
+    });
+  });
+
+  const hoveredMilestone = computed((): LoadingMilestone | undefined => {
+    if (hoveredStepCode.value === null) return undefined;
+    return milestones.value.find((item) => item.code === hoveredStepCode.value);
+  });
+
+  const activeMilestone = computed(
+    (): LoadingMilestone | undefined =>
+      milestones.value.find((item) => item.status === 'active') ??
+      milestones.value[milestones.value.length - 1],
+  );
+
+  const isPreviewingStep = computed((): boolean => hoveredMilestone.value !== undefined);
+
+  const displayedStepLabel = computed(
+    (): string => hoveredMilestone.value?.detailLabel ?? activeMilestone.value?.detailLabel ?? '',
+  );
+
+  const setHoveredStep = (code: string | null): void => {
+    hoveredStepCode.value = code;
+  };
+
+  const applyPointerVars = (reset: boolean): void => {
+    const element = surfaceRef.value;
+    if (!element) return;
+
+    if (reset) {
+      element.style.setProperty('--tilt-x', '0deg');
+      element.style.setProperty('--tilt-y', '0deg');
+      element.style.setProperty('--pointer-opacity', '0');
+      return;
+    }
+
+    const lerp = LOADING_CONFIG.motion.pointerLerp;
+    currentPx += (targetPx - currentPx) * lerp;
+    currentPy += (targetPy - currentPy) * lerp;
+    currentTiltX += (targetTiltX - currentTiltX) * lerp;
+    currentTiltY += (targetTiltY - currentTiltY) * lerp;
+    currentPointerOpacity += (targetPointerOpacity - currentPointerOpacity) * lerp;
+
+    element.style.setProperty('--pointer-x', `${currentPx.toFixed(2)}%`);
+    element.style.setProperty('--pointer-y', `${currentPy.toFixed(2)}%`);
+    element.style.setProperty('--tilt-x', `${currentTiltX.toFixed(3)}deg`);
+    element.style.setProperty('--tilt-y', `${currentTiltY.toFixed(3)}deg`);
+    element.style.setProperty('--pointer-opacity', currentPointerOpacity.toFixed(3));
+  };
+
+  const handlePointerMove = (event: PointerEvent): void => {
+    if (!isInteractivePointer || phase.value !== 'loading') return;
+    const width = window.innerWidth || 1;
+    const height = window.innerHeight || 1;
+    const nx = clamp(event.clientX / width, 0, 1);
+    const ny = clamp(event.clientY / height, 0, 1);
+    targetPx = nx * 100;
+    targetPy = ny * 100;
+    targetTiltY = (nx - 0.5) * 2 * LOADING_CONFIG.motion.maxTiltDeg;
+    targetTiltX = (0.5 - ny) * 2 * LOADING_CONFIG.motion.maxTiltDeg;
+    targetPointerOpacity = 1;
+  };
+
+  const handlePointerLeave = (): void => {
+    if (!isInteractivePointer) return;
+    targetTiltX = 0;
+    targetTiltY = 0;
+    targetPointerOpacity = 0;
+  };
+
+  const handleContentReady = (event: Event): void => {
+    const eventLocale = extractLocaleFromEvent(event);
+    if (eventLocale !== null) locale.value = eventLocale;
     contentReady = true;
   };
 
@@ -54,6 +214,7 @@ export function useAppLoading() {
         currentProgress.value =
           completionStartedProgress + (100 - completionStartedProgress) * eased;
         if (ratio >= 1) {
+          applyPointerVars(true);
           phase.value = 'completing';
           window.removeEventListener(APP_CONTENT_READY_EVENT, handleContentReady);
           finishTimer = window.setTimeout((): void => {
@@ -68,6 +229,8 @@ export function useAppLoading() {
         currentProgress.value =
           LOADING_CONFIG.waitingProgress * (1 - Math.exp(-elapsed / LOADING_CONFIG.minDurationMs));
       }
+
+      if (isInteractivePointer) applyPointerVars(false);
       animationFrameId = requestAnimationFrame(tick);
     };
     animationFrameId = requestAnimationFrame(tick);
@@ -81,11 +244,24 @@ export function useAppLoading() {
   });
 
   return {
+    surfaceRef,
     currentProgress,
+    roundedProgress,
+    formattedPercent,
     phase,
     isVisible,
-    currentStepLabelTh,
-    currentStepLabelEn,
+    locale,
+    badgeText,
+    statusLiveText,
+    ariaLabel,
+    progressAriaLabel,
+    displayedStepLabel,
+    isPreviewingStep,
+    hoveredStepCode,
+    milestones,
     fadeDurationMs,
+    setHoveredStep,
+    handlePointerMove,
+    handlePointerLeave,
   };
 }
