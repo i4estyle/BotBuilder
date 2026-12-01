@@ -19,8 +19,8 @@ export const LOADING_CONFIG: LoadingConfig = {
   defaultLocale: 'th-TH',
   minDurationMs: 750,
   maxTimeoutMs: 4500,
-  completionDurationMs: 340,
-  fadeDurationMs: 420,
+  completionDurationMs: 360,
+  fadeDurationMs: 700,
   waitingProgress: 94,
   contentRoutes: ['/', '/promotions', '/courses', '/resources', '/about-us'],
   logoAssetKey: loadingLogo,
@@ -30,10 +30,18 @@ export const LOADING_CONFIG: LoadingConfig = {
     maxTiltDeg: 6.5,
     ringRadius: PROGRESS_RING_RADIUS,
     ringCircumference: 2 * Math.PI * PROGRESS_RING_RADIUS,
+    curtainDelayMs: 140,
+    curtainDurationMs: 540,
+    seamDurationMs: 220,
+    revealLeadMs: 180,
   },
   theme: {
-    backdropSurface:
-      'radial-gradient(62% 58% at 12% 10%, rgba(0, 108, 12, 0.085) 0%, transparent 70%), radial-gradient(56% 54% at 88% 90%, rgba(188, 1, 0, 0.065) 0%, transparent 72%), radial-gradient(48% 48% at 50% 48%, rgba(255, 255, 255, 0.92) 0%, #f6f8f7 100%)',
+    backdropBase: '#f6f8f7',
+    curtainTopSurface:
+      'radial-gradient(75% 110% at 14% 16%, rgba(0, 108, 12, 0.085) 0%, transparent 66%)',
+    curtainBottomSurface:
+      'radial-gradient(75% 110% at 86% 84%, rgba(188, 1, 0, 0.065) 0%, transparent 66%)',
+    curtainEdgeColor: 'rgba(63, 74, 59, 0.12)',
     medallionSurface: 'linear-gradient(145deg, #ffffff 0%, #f9fbfa 60%, #edf1ee 100%)',
     medallionBorder: 'rgba(63, 74, 59, 0.1)',
     medallionShadow:
@@ -53,6 +61,8 @@ export const LOADING_CONFIG: LoadingConfig = {
     textSecondary: '#5a6668',
     trackColor: 'rgba(63, 74, 59, 0.09)',
     barFillGradient: 'linear-gradient(90deg, #bc0100 0%, #bc0100 28%, #006c0c 72%, #1c871e 100%)',
+    barShimmerGradient:
+      'linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%)',
     sheenColor: 'rgba(255, 255, 255, 0.88)',
     haloColor: 'rgba(0, 108, 12, 0.14)',
   },

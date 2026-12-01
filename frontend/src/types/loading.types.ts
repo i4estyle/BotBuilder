@@ -16,10 +16,17 @@ export interface LoadingMotionConfig {
   maxTiltDeg: number;
   ringRadius: number;
   ringCircumference: number;
+  curtainDelayMs: number;
+  curtainDurationMs: number;
+  seamDurationMs: number;
+  revealLeadMs: number;
 }
 
 export interface LoadingThemeConfig {
-  backdropSurface: string;
+  backdropBase: string;
+  curtainTopSurface: string;
+  curtainBottomSurface: string;
+  curtainEdgeColor: string;
   medallionSurface: string;
   medallionBorder: string;
   medallionShadow: string;
@@ -35,6 +42,7 @@ export interface LoadingThemeConfig {
   textSecondary: string;
   trackColor: string;
   barFillGradient: string;
+  barShimmerGradient: string;
   sheenColor: string;
   haloColor: string;
 }
@@ -73,7 +81,9 @@ export interface UseAppLoadingReturn {
   badgeText: ComputedRef<string>;
   ariaLabel: ComputedRef<string>;
   progressAriaLabel: ComputedRef<string>;
-  fadeDurationMs: number;
+  curtainDelayMs: number;
+  curtainDurationMs: number;
+  seamDurationMs: number;
   handlePointerMove: (event: PointerEvent) => void;
   handlePointerLeave: () => void;
 }

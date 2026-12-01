@@ -10,6 +10,10 @@
     @pointermove.passive="handlePointerMove"
     @pointerleave="handlePointerLeave"
   >
+    <span class="bb-loading-curtain bb-loading-curtain--top" aria-hidden="true" />
+    <span class="bb-loading-curtain bb-loading-curtain--bottom" aria-hidden="true" />
+    <span class="bb-loading-seam" aria-hidden="true" />
+
     <section class="bb-loader">
       <figure class="bb-loader-emblem">
         <span class="bb-loader-emblem__halo" aria-hidden="true" />
@@ -56,10 +60,7 @@
       </figure>
 
       <section class="bb-loader-info">
-        <section class="bb-loader-brand-tag">
-          <span class="bb-loader-brand-tag__rule" aria-hidden="true" />
-          <span class="bb-loader-brand-tag__kicker">{{ LOADING_CONFIG.kicker }}</span>
-        </section>
+        <p class="bb-loader-info__kicker">{{ LOADING_CONFIG.kicker }}</p>
 
         <Transition name="bb-step-fade" mode="out-in">
           <p :key="currentStepIndex" class="bb-loader-info__message" aria-live="polite">
@@ -103,7 +104,9 @@ const {
   badgeText,
   ariaLabel,
   progressAriaLabel,
-  fadeDurationMs,
+  curtainDelayMs,
+  curtainDurationMs,
+  seamDurationMs,
   handlePointerMove,
   handlePointerLeave,
 } = useAppLoading();
@@ -111,8 +114,13 @@ const {
 const arcGradientId = `${useId()}-arc-gradient`;
 
 const screenStyle: Record<string, string> = {
-  '--loader-fade': `${fadeDurationMs}ms`,
-  '--loader-bg': LOADING_CONFIG.theme.backdropSurface,
+  '--loader-curtain-delay': `${curtainDelayMs}ms`,
+  '--loader-curtain-duration': `${curtainDurationMs}ms`,
+  '--loader-seam-duration': `${seamDurationMs}ms`,
+  '--loader-bg-solid': LOADING_CONFIG.theme.backdropBase,
+  '--loader-curtain-top': LOADING_CONFIG.theme.curtainTopSurface,
+  '--loader-curtain-bottom': LOADING_CONFIG.theme.curtainBottomSurface,
+  '--loader-curtain-edge': LOADING_CONFIG.theme.curtainEdgeColor,
   '--loader-medallion': LOADING_CONFIG.theme.medallionSurface,
   '--loader-medallion-border': LOADING_CONFIG.theme.medallionBorder,
   '--loader-medallion-shadow': LOADING_CONFIG.theme.medallionShadow,
@@ -128,6 +136,7 @@ const screenStyle: Record<string, string> = {
   '--loader-secondary': LOADING_CONFIG.theme.textSecondary,
   '--loader-track': LOADING_CONFIG.theme.trackColor,
   '--loader-gradient': LOADING_CONFIG.theme.barFillGradient,
+  '--loader-bar-shimmer': LOADING_CONFIG.theme.barShimmerGradient,
   '--loader-sheen': LOADING_CONFIG.theme.sheenColor,
   '--loader-halo': LOADING_CONFIG.theme.haloColor,
   '--ring-offset': String(LOADING_CONFIG.motion.ringCircumference),
@@ -152,32 +161,104 @@ html.bb-loading-active body {
   position: fixed;
   inset: 0;
   z-index: 99999;
+  isolation: isolate;
   contain: layout paint style;
   display: grid;
   place-items: center;
   overflow: hidden;
   padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
     max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
-  background: var(--loader-bg);
   font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
-  transition:
-    opacity var(--loader-fade) cubic-bezier(0.22, 1, 0.36, 1),
-    transform var(--loader-fade) cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
 
   &--exit {
-    opacity: 0;
-    transform: scale(1.025);
     pointer-events: none;
+
+    .bb-loader {
+      opacity: 0;
+      transform: translate3d(0, -14px, 0) scale(0.95);
+    }
+
+    .bb-loading-seam {
+      opacity: 0;
+      transform: scaleX(1);
+    }
+
+    .bb-loading-curtain--top {
+      transform: translate3d(0, -102%, 0);
+      border-bottom-color: var(--loader-curtain-edge);
+    }
+
+    .bb-loading-curtain--bottom {
+      transform: translate3d(0, 102%, 0);
+      border-top-color: var(--loader-curtain-edge);
+    }
+
+    .bb-loader-meter__fill::after {
+      animation: none;
+    }
   }
 }
 
+.bb-loading-curtain {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  height: calc(50% + 2px);
+  background-color: var(--loader-bg-solid);
+  pointer-events: none;
+  will-change: transform;
+  transition:
+    transform var(--loader-curtain-duration) cubic-bezier(0.76, 0, 0.24, 1)
+      var(--loader-curtain-delay),
+    border-color 140ms ease var(--loader-curtain-delay);
+
+  &--top {
+    top: 0;
+    background-image: var(--loader-curtain-top);
+    border-bottom: 1px solid transparent;
+    transform: translate3d(0, 0, 0);
+  }
+
+  &--bottom {
+    bottom: 0;
+    background-image: var(--loader-curtain-bottom);
+    border-top: 1px solid transparent;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.bb-loading-seam {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--loader-gradient);
+  opacity: 0.9;
+  transform: scaleX(0);
+  transform-origin: center center;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition:
+    transform var(--loader-seam-duration) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease var(--loader-curtain-delay);
+}
+
 .bb-loader {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 24px;
   width: min(360px, 100%);
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 
 .bb-loader-emblem {
@@ -341,27 +422,14 @@ html.bb-loading-active body {
   text-align: center;
 }
 
-.bb-loader-brand-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.bb-loader-brand-tag__rule {
-  display: inline-block;
-  width: 22px;
-  height: 2.5px;
-  border-radius: 99px;
-  background: var(--loader-red);
-}
-
-.bb-loader-brand-tag__kicker {
+.bb-loader-info__kicker {
+  margin: 0;
   color: var(--loader-green);
   font-family: 'Montserrat', sans-serif;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.2em;
-  line-height: 1;
+  letter-spacing: 0.22em;
+  line-height: 1.2;
 }
 
 .bb-loader-info__message {
@@ -386,28 +454,39 @@ html.bb-loading-active body {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: min(232px, 100%);
+  width: min(240px, 100%);
   margin-top: 6px;
 }
 
 .bb-loader-meter__track {
   position: relative;
   flex: 1 1 auto;
-  height: 3.5px;
+  height: 4px;
   overflow: hidden;
   border-radius: 999px;
   background: var(--loader-track);
 }
 
 .bb-loader-meter__fill {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
+  overflow: hidden;
   border-radius: inherit;
   background: var(--loader-gradient);
-  transform: scaleX(var(--loader-scale));
-  transform-origin: left center;
+  transform: translate3d(calc((var(--loader-scale) - 1) * 100%), 0, 0);
   will-change: transform;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: var(--loader-bar-shimmer);
+    animation: bb-bar-shimmer 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform;
+  }
 }
 
 .bb-loader-meter__percent {
@@ -469,6 +548,15 @@ html.bb-loading-active body {
   }
 }
 
+@keyframes bb-bar-shimmer {
+  from {
+    transform: translate3d(-110%, 0, 0);
+  }
+  to {
+    transform: translate3d(260%, 0, 0);
+  }
+}
+
 @media (max-height: 480px) {
   .bb-loader {
     gap: 16px;
@@ -481,7 +569,9 @@ html.bb-loading-active body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bb-loading-screen,
+  .bb-loading-curtain,
+  .bb-loading-seam,
+  .bb-loader,
   .bb-loader-emblem__disc,
   .bb-loader-emblem__floor,
   .bb-loader-emblem__halo,
@@ -493,6 +583,7 @@ html.bb-loading-active body {
   .bb-loader-emblem__ring--outer,
   .bb-loader-emblem__ring--inner,
   .bb-loader-emblem__logo,
+  .bb-loader-meter__fill::after,
   .bb-loader-emblem:hover .bb-loader-emblem__disc::after {
     animation: none;
   }

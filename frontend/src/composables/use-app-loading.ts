@@ -48,12 +48,18 @@ export function useAppLoading(): UseAppLoadingReturn {
   const isInteractivePointer =
     !reducedMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const fadeDurationMs = reducedMotion ? 0 : LOADING_CONFIG.fadeDurationMs;
+  const curtainDelayMs = reducedMotion ? 0 : LOADING_CONFIG.motion.curtainDelayMs;
+  const curtainDurationMs = reducedMotion ? 0 : LOADING_CONFIG.motion.curtainDurationMs;
+  const seamDurationMs = reducedMotion ? 0 : LOADING_CONFIG.motion.seamDurationMs;
+  const revealLeadMs = reducedMotion ? 0 : LOADING_CONFIG.motion.revealLeadMs;
 
   let contentReady = !LOADING_CONFIG.contentRoutes.includes(route.path);
   let animationFrameId: number | undefined;
+  let revealTimer: number | undefined;
   let finishTimer: number | undefined;
   let completionStartedAt: number | undefined;
   let completionStartedProgress = 0;
+  let completionEventDispatched = false;
   let rawProgress = 0;
 
   let targetTiltX = 0;
@@ -83,6 +89,12 @@ export function useAppLoading(): UseAppLoadingReturn {
   const progressAriaLabel = computed((): string =>
     isEnglish.value ? LOADING_CONFIG.progressAriaLabelEn : LOADING_CONFIG.progressAriaLabelTh,
   );
+
+  const dispatchCompleteOnce = (): void => {
+    if (completionEventDispatched) return;
+    completionEventDispatched = true;
+    window.dispatchEvent(new Event(APP_LOADING_COMPLETE_EVENT));
+  };
 
   const syncProgressVars = (progress: number): void => {
     const element = surfaceRef.value;
@@ -171,7 +183,7 @@ export function useAppLoading(): UseAppLoadingReturn {
         const ratio = reducedMotion
           ? 1
           : Math.min((now - completionStartedAt) / LOADING_CONFIG.completionDurationMs, 1);
-        const eased = ratio * ratio * (3 - 2 * ratio);
+        const eased = 1 - Math.pow(1 - ratio, 3);
         rawProgress = completionStartedProgress + (100 - completionStartedProgress) * eased;
 
         syncProgressVars(rawProgress);
@@ -184,11 +196,16 @@ export function useAppLoading(): UseAppLoadingReturn {
           syncTiltVars(true);
           phase.value = 'completing';
           window.removeEventListener(APP_CONTENT_READY_EVENT, handleContentReady);
+
+          if (revealLeadMs > 0) {
+            revealTimer = window.setTimeout(dispatchCompleteOnce, revealLeadMs);
+          }
+
           finishTimer = window.setTimeout((): void => {
             phase.value = 'done';
             isVisible.value = false;
             document.documentElement.classList.remove('bb-loading-active');
-            window.dispatchEvent(new Event(APP_LOADING_COMPLETE_EVENT));
+            dispatchCompleteOnce();
           }, fadeDurationMs);
           return;
         }
@@ -212,6 +229,7 @@ export function useAppLoading(): UseAppLoadingReturn {
 
   onBeforeUnmount((): void => {
     if (animationFrameId !== undefined) cancelAnimationFrame(animationFrameId);
+    if (revealTimer !== undefined) window.clearTimeout(revealTimer);
     if (finishTimer !== undefined) window.clearTimeout(finishTimer);
     window.removeEventListener(APP_CONTENT_READY_EVENT, handleContentReady);
     document.documentElement.classList.remove('bb-loading-active');
@@ -228,7 +246,9 @@ export function useAppLoading(): UseAppLoadingReturn {
     badgeText,
     ariaLabel,
     progressAriaLabel,
-    fadeDurationMs,
+    curtainDelayMs,
+    curtainDurationMs,
+    seamDurationMs,
     handlePointerMove,
     handlePointerLeave,
   };
