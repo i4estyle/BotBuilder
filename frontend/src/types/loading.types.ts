@@ -26,7 +26,6 @@ export interface LoadingThemeConfig {
   backdropBase: string;
   curtainTopSurface: string;
   curtainBottomSurface: string;
-  curtainEdgeColor: string;
   medallionSurface: string;
   medallionBorder: string;
   medallionShadow: string;
@@ -37,6 +36,7 @@ export interface LoadingThemeConfig {
   brandGreenSoft: string;
   brandGreenBright: string;
   brandRed: string;
+  brandRedBright: string;
   brandRedSoft: string;
   textPrimary: string;
   textSecondary: string;
@@ -44,12 +44,16 @@ export interface LoadingThemeConfig {
   barFillGradient: string;
   barShimmerGradient: string;
   sheenColor: string;
-  haloColor: string;
+  haloGradient: string;
+  beaconRedShadow: string;
+  beaconGreenShadow: string;
 }
 
 export interface LoadingConfig {
   title: string;
-  kicker: string;
+  kickerLead: string;
+  kickerMain: string;
+  kickerSuffix: string;
   badgeTextTh: string;
   badgeTextEn: string;
   ariaLabelTh: string;

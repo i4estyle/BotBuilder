@@ -17,6 +17,7 @@
     <section class="bb-loader">
       <figure class="bb-loader-emblem">
         <span class="bb-loader-emblem__halo" aria-hidden="true" />
+        <span class="bb-loader-emblem__burst" aria-hidden="true" />
         <span class="bb-loader-emblem__floor" aria-hidden="true" />
 
         <section class="bb-loader-emblem__rig">
@@ -24,7 +25,8 @@
             <defs>
               <linearGradient :id="arcGradientId" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" :stop-color="LOADING_CONFIG.theme.brandRed" />
-                <stop offset="56%" :stop-color="LOADING_CONFIG.theme.brandGreen" />
+                <stop offset="44%" :stop-color="LOADING_CONFIG.theme.brandRedBright" />
+                <stop offset="58%" :stop-color="LOADING_CONFIG.theme.brandGreen" />
                 <stop offset="100%" :stop-color="LOADING_CONFIG.theme.brandGreenBright" />
               </linearGradient>
             </defs>
@@ -44,6 +46,11 @@
             />
           </svg>
 
+          <span class="bb-loader-emblem__orbit" aria-hidden="true">
+            <span class="bb-loader-emblem__beacon bb-loader-emblem__beacon--red" />
+            <span class="bb-loader-emblem__beacon bb-loader-emblem__beacon--green" />
+          </span>
+
           <span class="bb-loader-emblem__ring bb-loader-emblem__ring--outer" aria-hidden="true" />
           <span class="bb-loader-emblem__ring bb-loader-emblem__ring--inner" aria-hidden="true" />
 
@@ -60,7 +67,11 @@
       </figure>
 
       <section class="bb-loader-info">
-        <p class="bb-loader-info__kicker">{{ LOADING_CONFIG.kicker }}</p>
+        <p class="bb-loader-info__kicker">
+          <span class="bb-loader-info__kicker-lead">{{ LOADING_CONFIG.kickerLead }}</span>
+          <span class="bb-loader-info__kicker-main">{{ LOADING_CONFIG.kickerMain }}</span>
+          <span class="bb-loader-info__kicker-suffix">{{ LOADING_CONFIG.kickerSuffix }}</span>
+        </p>
 
         <Transition name="bb-step-fade" mode="out-in">
           <p :key="currentStepIndex" class="bb-loader-info__message" aria-live="polite">
@@ -120,7 +131,6 @@ const screenStyle: Record<string, string> = {
   '--loader-bg-solid': LOADING_CONFIG.theme.backdropBase,
   '--loader-curtain-top': LOADING_CONFIG.theme.curtainTopSurface,
   '--loader-curtain-bottom': LOADING_CONFIG.theme.curtainBottomSurface,
-  '--loader-curtain-edge': LOADING_CONFIG.theme.curtainEdgeColor,
   '--loader-medallion': LOADING_CONFIG.theme.medallionSurface,
   '--loader-medallion-border': LOADING_CONFIG.theme.medallionBorder,
   '--loader-medallion-shadow': LOADING_CONFIG.theme.medallionShadow,
@@ -131,6 +141,7 @@ const screenStyle: Record<string, string> = {
   '--loader-green-soft': LOADING_CONFIG.theme.brandGreenSoft,
   '--loader-green-bright': LOADING_CONFIG.theme.brandGreenBright,
   '--loader-red': LOADING_CONFIG.theme.brandRed,
+  '--loader-red-bright': LOADING_CONFIG.theme.brandRedBright,
   '--loader-red-soft': LOADING_CONFIG.theme.brandRedSoft,
   '--loader-ink': LOADING_CONFIG.theme.textPrimary,
   '--loader-secondary': LOADING_CONFIG.theme.textSecondary,
@@ -138,7 +149,9 @@ const screenStyle: Record<string, string> = {
   '--loader-gradient': LOADING_CONFIG.theme.barFillGradient,
   '--loader-bar-shimmer': LOADING_CONFIG.theme.barShimmerGradient,
   '--loader-sheen': LOADING_CONFIG.theme.sheenColor,
-  '--loader-halo': LOADING_CONFIG.theme.haloColor,
+  '--loader-halo': LOADING_CONFIG.theme.haloGradient,
+  '--loader-beacon-red-shadow': LOADING_CONFIG.theme.beaconRedShadow,
+  '--loader-beacon-green-shadow': LOADING_CONFIG.theme.beaconGreenShadow,
   '--ring-offset': String(LOADING_CONFIG.motion.ringCircumference),
   '--loader-scale': '0',
 };
@@ -175,7 +188,11 @@ html.bb-loading-active body {
 
     .bb-loader {
       opacity: 0;
-      transform: translate3d(0, -14px, 0) scale(0.95);
+      transform: translate3d(0, -10px, 0) scale(1.06);
+    }
+
+    .bb-loader-emblem__burst {
+      animation: bb-exit-burst 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .bb-loading-seam {
@@ -185,12 +202,12 @@ html.bb-loading-active body {
 
     .bb-loading-curtain--top {
       transform: translate3d(0, -102%, 0);
-      border-bottom-color: var(--loader-curtain-edge);
+      border-bottom-color: var(--loader-red);
     }
 
     .bb-loading-curtain--bottom {
       transform: translate3d(0, 102%, 0);
-      border-top-color: var(--loader-curtain-edge);
+      border-top-color: var(--loader-green);
     }
 
     .bb-loader-meter__fill::after {
@@ -216,14 +233,14 @@ html.bb-loading-active body {
   &--top {
     top: 0;
     background-image: var(--loader-curtain-top);
-    border-bottom: 1px solid transparent;
+    border-bottom: 2px solid transparent;
     transform: translate3d(0, 0, 0);
   }
 
   &--bottom {
     bottom: 0;
     background-image: var(--loader-curtain-bottom);
-    border-top: 1px solid transparent;
+    border-top: 2px solid transparent;
     transform: translate3d(0, 0, 0);
   }
 }
@@ -234,10 +251,10 @@ html.bb-loading-active body {
   left: 0;
   right: 0;
   z-index: 1;
-  height: 2px;
-  margin-top: -1px;
+  height: 2.5px;
+  margin-top: -1.25px;
   background: var(--loader-gradient);
-  opacity: 0.9;
+  opacity: 0.95;
   transform: scaleX(0);
   transform-origin: center center;
   pointer-events: none;
@@ -256,8 +273,8 @@ html.bb-loading-active body {
   gap: 24px;
   width: min(360px, 100%);
   transition:
-    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
@@ -272,7 +289,7 @@ html.bb-loading-active body {
 
   &:hover {
     .bb-loader-emblem__disc {
-      transform: translate3d(0, -2px, 0) scale(1.06);
+      transform: translate3d(0, -2px, 0) scale(1.065);
       box-shadow: var(--loader-medallion-hover-shadow), var(--loader-medallion-inset);
 
       &::after {
@@ -286,27 +303,43 @@ html.bb-loading-active body {
     }
 
     .bb-loader-emblem__halo {
-      transform: scale(1.12);
       opacity: 1;
     }
 
+    .bb-loader-emblem__burst {
+      animation: bb-hover-ripple 760ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     .bb-loader-emblem__ring--outer {
-      border-top-color: var(--loader-green-bright);
+      border-top-color: var(--loader-red-bright);
+      border-bottom-color: var(--loader-green-bright);
     }
   }
 }
 
 .bb-loader-emblem__halo {
   position: absolute;
-  inset: -14px;
+  inset: -18px;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--loader-halo) 0%, transparent 68%);
-  opacity: 0.55;
-  transform: scale(0.96);
-  transition:
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 280ms ease;
+  background: var(--loader-halo);
+  opacity: 0.78;
+  animation: bb-spin 9s linear infinite;
+  transition: opacity 280ms ease;
   pointer-events: none;
+  will-change: transform;
+}
+
+.bb-loader-emblem__burst {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--loader-red);
+  border-bottom-color: var(--loader-green);
+  border-right-color: var(--loader-green);
+  opacity: 0;
+  transform: scale(0.88);
+  pointer-events: none;
+  will-change: transform, opacity;
 }
 
 .bb-loader-emblem__floor {
@@ -354,6 +387,36 @@ html.bb-loading-active body {
   stroke-dashoffset: var(--ring-offset);
 }
 
+.bb-loader-emblem__orbit {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  animation: bb-spin 2.6s linear infinite;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.bb-loader-emblem__beacon {
+  position: absolute;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+
+  &--red {
+    top: -1px;
+    background: var(--loader-red);
+    box-shadow: var(--loader-beacon-red-shadow);
+  }
+
+  &--green {
+    bottom: -1px;
+    background: var(--loader-green-bright);
+    box-shadow: var(--loader-beacon-green-shadow);
+  }
+}
+
 .bb-loader-emblem__ring {
   position: absolute;
   border-radius: 50%;
@@ -364,17 +427,21 @@ html.bb-loading-active body {
     width: 86%;
     height: 86%;
     border: 2.5px solid var(--loader-green-soft);
-    border-top-color: var(--loader-green);
-    animation: bb-spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-    transition: border-top-color 200ms ease;
+    border-top-color: var(--loader-red);
+    border-bottom-color: var(--loader-green);
+    animation: bb-spin 1.35s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+    transition:
+      border-top-color 200ms ease,
+      border-bottom-color 200ms ease;
   }
 
   &--inner {
     width: 74%;
     height: 74%;
     border: 2px solid var(--loader-red-soft);
-    border-bottom-color: var(--loader-red);
-    animation: bb-spin 0.85s cubic-bezier(0.5, 0, 0.5, 1) infinite reverse;
+    border-left-color: var(--loader-green-bright);
+    border-right-color: var(--loader-red);
+    animation: bb-spin 0.9s cubic-bezier(0.5, 0, 0.5, 1) infinite reverse;
   }
 }
 
@@ -423,13 +490,29 @@ html.bb-loading-active body {
 }
 
 .bb-loader-info__kicker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   margin: 0;
-  color: var(--loader-green);
   font-family: 'Montserrat', sans-serif;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
   line-height: 1.2;
+}
+
+.bb-loader-info__kicker-lead {
+  color: var(--loader-red);
+}
+
+.bb-loader-info__kicker-main {
+  color: var(--loader-green);
+}
+
+.bb-loader-info__kicker-suffix {
+  margin-left: 0.45em;
+  color: var(--loader-ink);
+  font-weight: 700;
 }
 
 .bb-loader-info__message {
@@ -548,6 +631,28 @@ html.bb-loading-active body {
   }
 }
 
+@keyframes bb-hover-ripple {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.48);
+  }
+}
+
+@keyframes bb-exit-burst {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
 @keyframes bb-bar-shimmer {
   from {
     transform: translate3d(-110%, 0, 0);
@@ -575,15 +680,20 @@ html.bb-loading-active body {
   .bb-loader-emblem__disc,
   .bb-loader-emblem__floor,
   .bb-loader-emblem__halo,
+  .bb-loader-emblem__burst,
   .bb-step-fade-enter-active,
   .bb-step-fade-leave-active {
     transition: none;
   }
 
+  .bb-loader-emblem__halo,
+  .bb-loader-emblem__orbit,
   .bb-loader-emblem__ring--outer,
   .bb-loader-emblem__ring--inner,
   .bb-loader-emblem__logo,
   .bb-loader-meter__fill::after,
+  .bb-loader-emblem:hover .bb-loader-emblem__burst,
+  .bb-loading-screen--exit .bb-loader-emblem__burst,
   .bb-loader-emblem:hover .bb-loader-emblem__disc::after {
     animation: none;
   }
