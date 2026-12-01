@@ -6,10 +6,10 @@ import ts from 'typescript';
 
 function loadAssetHelper(apiUrl = 'https://botbuilder-api.onrender.com') {
   const module = { exports: {} };
-  const source = readFileSync(new URL('../src/utils/asset-helper.ts', import.meta.url), 'utf8').replace(
-    'import.meta.env.VITE_API_URL',
-    JSON.stringify(apiUrl),
-  );
+  const source = readFileSync(
+    new URL('../src/utils/asset-helper.ts', import.meta.url),
+    'utf8',
+  ).replace('import.meta.env.VITE_API_URL', JSON.stringify(apiUrl));
   const code = ts.transpileModule(source, {
     compilerOptions: {
       target: ts.ScriptTarget.ES2022,
