@@ -382,7 +382,10 @@ function renderHtmlDocument({ path: routePath, title, description, ogType, jsonL
     html = html.replace(/<\/head>/i, `${schemaScript}</head>`);
   }
 
-  return html.replace(Q_APP_PATTERN, `<div id="q-app">${bodyHtml}</div>`);
+  return html.replace(
+    Q_APP_PATTERN,
+    `<div id="q-app"><div aria-hidden="true" style="position:fixed;inset:0;background:#f7f8f7"></div><noscript>${bodyHtml}</noscript></div>`,
+  );
 }
 
 // 1. Write clean SPA fallback shell for /admin/* and 404 routes so they never flash homepage HTML or get indexed.
