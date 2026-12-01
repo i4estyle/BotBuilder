@@ -39,10 +39,8 @@ export const LOADING_CONFIG: LoadingConfig = {
   },
   theme: {
     backdropBase: '#f7f8f7',
-    curtainTopSurface:
-      'radial-gradient(64% 110% at 14% 14%, rgba(188, 1, 0, 0.085) 0%, transparent 64%), radial-gradient(54% 96% at 88% 18%, rgba(0, 108, 12, 0.06) 0%, transparent 62%)',
-    curtainBottomSurface:
-      'radial-gradient(64% 110% at 86% 86%, rgba(0, 108, 12, 0.09) 0%, transparent 64%), radial-gradient(54% 96% at 12% 82%, rgba(188, 1, 0, 0.06) 0%, transparent 62%)',
+    curtainTopSurface: 'none',
+    curtainBottomSurface: 'none',
     medallionSurface: 'linear-gradient(145deg, #ffffff 0%, #fafbfa 58%, #eef1ef 100%)',
     medallionBorder: 'rgba(63, 74, 59, 0.11)',
     medallionShadow:
