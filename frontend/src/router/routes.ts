@@ -1,10 +1,25 @@
 import type { RouteRecordRaw } from 'vue-router';
 import seoConfig from '../../seo-pages.json';
+import branchesData from '@/data/seo-branches.json';
+import type { SeoBranch } from '@/data/seo-types';
+
+const branches: SeoBranch[] = branchesData as SeoBranch[];
 
 function publicSeo(path: string) {
   const page = seoConfig.pages.find((item) => item.path === path);
   if (!page) throw new Error(`Missing SEO configuration for ${path}`);
   return { ...page, canonicalPath: page.path };
+}
+
+function branchSeo(slug: 'bangsaen' | 'sriracha') {
+  const branch = branches.find((item) => item.slug === slug);
+  if (!branch) throw new Error(`Missing SEO branch configuration for ${slug}`);
+  return {
+    title: branch.seoTitle,
+    description: branch.seoDescription,
+    canonicalPath: branch.path,
+    branchSlug: branch.slug,
+  };
 }
 
 const noIndexSeo = {
@@ -49,6 +64,37 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/pages/ResourcesPage.vue'),
         meta: {
           seo: publicSeo('/resources'),
+        },
+      },
+      {
+        path: 'resources/:slug',
+        name: 'resource-detail',
+        component: () => import('@/pages/resource-detail-page.vue'),
+        meta: {
+          seo: {
+            title: 'บทความคลังความรู้หุ่นยนต์และ Coding | BotBuilder Thailand',
+            description:
+              'บทความและคู่มือด้านการเรียนต่อหุ่นยนต์และเขียนโค้ดสำหรับเด็กจาก BotBuilder Thailand',
+            ogType: 'article',
+          },
+        },
+      },
+      {
+        path: 'bangsaen',
+        name: 'branch-bangsaen',
+        component: () => import('@/pages/branch-landing-page.vue'),
+        props: { branchSlug: 'bangsaen' },
+        meta: {
+          seo: branchSeo('bangsaen'),
+        },
+      },
+      {
+        path: 'sriracha',
+        name: 'branch-sriracha',
+        component: () => import('@/pages/branch-landing-page.vue'),
+        props: { branchSlug: 'sriracha' },
+        meta: {
+          seo: branchSeo('sriracha'),
         },
       },
       {

@@ -7,13 +7,19 @@
         <template v-else-if="item.id === 'hero'">
           <section class="hero" id="about">
             <div class="hero__copy" data-reveal>
-              <p class="hero__kicker">Robotics Design Studio for Kids</p>
-              <h1>
+              <h1 class="hero__kicker">
+                {{
+                  editorLocale === 'en-US'
+                    ? 'Robotics & Coding Academy for Kids • Bangsaen & Sriracha'
+                    : 'สถาบันต่อหุ่นยนต์และโรงเรียนสอนเขียนโค้ดสำหรับเด็ก • บางแสน & ศรีราชา'
+                }}
+              </h1>
+              <div class="hero__slogan">
                 <span :style="getStyleOverride('hero.titleHighlight')">{{
                   heroData.titleHighlight
                 }}</span
                 ><span :style="getStyleOverride('hero.titleRest')">{{ heroData.titleRest }}</span>
-              </h1>
+              </div>
               <p :style="getStyleOverride('hero.paragraph')">{{ heroData.paragraph }}</p>
               <div class="hero__actions">
                 <AppButton
@@ -39,7 +45,14 @@
             </div>
             <div class="hero__image-frame">
               <div class="hero__image-inner" :style="getStyleOverride('hero.image')">
-                <img :src="resolveAssetUrl(heroData.image)" :alt="heroData.imageAlt" />
+                <img
+                  :src="resolveAssetUrl(heroData.image)"
+                  :alt="heroData.imageAlt"
+                  width="1280"
+                  height="1581"
+                  fetchpriority="high"
+                  decoding="async"
+                />
                 <p class="hero__image-caption">
                   พื้นที่ให้เด็กได้สร้าง ทดลอง และแก้ปัญหาด้วยตัวเอง
                 </p>
@@ -190,6 +203,17 @@
                       >)</span
                     >
                   </a>
+                  <RouterLink
+                    v-if="getBranchRoute(index)"
+                    :to="getBranchRoute(index)!"
+                    class="branch-card__detail-link"
+                  >
+                    {{
+                      editorLocale === 'en-US'
+                        ? `Explore ${branch.name} →`
+                        : `ดูรายละเอียด${branch.name} →`
+                    }}
+                  </RouterLink>
                 </div>
               </article>
             </div>
@@ -226,6 +250,7 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { RouterLink } from 'vue-router';
 import ActivityFormats from '@/components/landing/ActivityFormats.vue';
 import AppButton from '@/components/landing/AppButton.vue';
 import HomeCourseMatcherSection from '@/components/landing/home/home-course-matcher-section.vue';
@@ -260,6 +285,12 @@ const {
 
 function getCustomBlock(id: string) {
   return customBlocks.find((b) => b.id === id);
+}
+
+const BRANCH_ROUTES = ['/bangsaen', '/sriracha'] as const;
+
+function getBranchRoute(index: number): string | undefined {
+  return BRANCH_ROUTES[index];
 }
 
 function scrollToDiscoveryClass(): void {

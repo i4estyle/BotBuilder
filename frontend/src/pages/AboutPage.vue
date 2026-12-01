@@ -28,6 +28,10 @@
           <img
             :src="resolveAssetUrl(aboutPageData.image)"
             :alt="aboutPageData.imageAlt"
+            width="1280"
+            height="1581"
+            loading="lazy"
+            decoding="async"
             :style="getStyleOverride('aboutPage.image')"
           />
           <AdminSectionBlockLayer section-id="aboutMission" />

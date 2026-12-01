@@ -33,7 +33,12 @@
                 class="promotion-course__image"
                 :style="getStyleOverride(`promotionsPage.items.${index}.image`)"
               >
-                <img :src="resolveAssetUrl(promotion.image)" :alt="promotion.title" />
+                <img
+                  :src="resolveAssetUrl(promotion.image)"
+                  :alt="promotion.title"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
               <div class="promotion-course__content">
                 <span :style="getStyleOverride(`promotionsPage.items.${index}.label`)">{{
@@ -90,6 +95,7 @@
           <a
             href="https://www.facebook.com/BotBuilderThailand/"
             target="_blank"
+            rel="noopener noreferrer"
             class="promotion-cta__button"
             :style="getStyleOverride('promotionsPage.cta.button')"
           >

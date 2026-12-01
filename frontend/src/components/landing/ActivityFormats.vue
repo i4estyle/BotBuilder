@@ -11,7 +11,14 @@
         class="activities__media"
         :style="getStyleOverride(`activityFormats.items.${index}.image`)"
       >
-        <img :src="resolveAssetUrl(item.image)" :alt="item.title" />
+        <img
+          :src="resolveAssetUrl(item.image)"
+          :alt="item.title"
+          width="960"
+          height="960"
+          loading="lazy"
+          decoding="async"
+        />
       </div>
       <figcaption class="activities__copy">
         <strong :style="getStyleOverride(`activityFormats.items.${index}.title`)">{{

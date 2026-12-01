@@ -7,6 +7,9 @@ export interface SeoMetadata {
   robots?: string;
   image?: string;
   lang?: 'th' | 'en';
+  ogType?: 'website' | 'article';
+  branchSlug?: 'bangsaen' | 'sriracha';
+  articleSlug?: string;
 }
 
 declare module 'vue-router' {

@@ -1,15 +1,15 @@
 import { reactive } from 'vue';
-import heroImageDefault from '@/assets/landing/intro.png';
-import starterImageDefault from '@/assets/landing/playlearn.png';
-import explorerImageDefault from '@/assets/landing/roboticcamp.png';
-import masterImageDefault from '@/assets/landing/precompete.png';
-import certificateDefault from '@/assets/landing/cretificate.jpg';
-import promotionsPhotoDefault from '@/assets/landing/promotions.png';
-import happyPlayTimePhotoDefault from '@/assets/landing/happyplaytime.png';
-import exploringSpacePhotoDefault from '@/assets/landing/exploringspace.png';
-import takeawayMicrobitPhotoDefault from '@/assets/landing/takeaway.png';
-import takeawayPythonPhotoDefault from '@/assets/landing/takegreen.png';
-import precompetePhotoDefault from '@/assets/landing/precompete.png';
+import heroImageDefault from '@/assets/landing/intro.webp';
+import starterImageDefault from '@/assets/landing/playlearn.webp';
+import explorerImageDefault from '@/assets/landing/roboticcamp.webp';
+import masterImageDefault from '@/assets/landing/precompete.webp';
+import certificateDefault from '@/assets/landing/cretificate.webp';
+import promotionsPhotoDefault from '@/assets/landing/promotions.webp';
+import happyPlayTimePhotoDefault from '@/assets/landing/happyplaytime.webp';
+import exploringSpacePhotoDefault from '@/assets/landing/exploringspace.webp';
+import takeawayMicrobitPhotoDefault from '@/assets/landing/takeaway.webp';
+import takeawayPythonPhotoDefault from '@/assets/landing/takegreen.webp';
+import precompetePhotoDefault from '@/assets/landing/precompete.webp';
 import logoDefault from '@/assets/landing/logo.png';
 import type {
   HeaderState,
@@ -212,21 +212,21 @@ export const createInitialState = () => ({
     button: 'ลงทะเบียนเรียนฟรี',
   }),
   footer: reactive<FooterState>({
-    brandTitle: 'BOT BUILDER',
+    brandTitle: 'BOTBUILDER THAILAND',
     brandText:
-      'ศูนย์การเรียนรู้หุ่นยนต์และนวัตกรรมสำหรับเด็ก ที่เชื่อว่าการเรียนรู้ที่ดีที่สุดคือการสร้างสรรค์ด้วยมือของตัวเอง',
+      'สถาบันต่อหุ่นยนต์และโรงเรียนสอนเขียนโค้ดสำหรับเด็ก ที่เชื่อว่าการเรียนรู้ที่ดีที่สุดคือการสร้างสรรค์และลงมือทำด้วยตัวเอง',
     quickLinks: 'ลิงก์ด่วน',
     courses: 'คอร์สเรียน',
     aboutUs: 'เกี่ยวกับเรา',
     resources: 'คลังความรู้',
     support: 'ช่วยเหลือ',
     promotion: 'โปรโมชั่น',
-    copyright: '© 2024 Bot Builder Academy. Built for future engineers.',
+    copyright: '© 2026 BotBuilder Thailand. All rights reserved.',
   }),
   promotionsPage: reactive<PromotionsPageState>({
     eyebrow: 'PROMOTIONS',
-    title: 'โปรโมชั่น',
-    subtitle: 'สิทธิพิเศษและคอร์สเรียนสนุก ๆ จาก Bot Builder',
+    title: 'โปรโมชั่นคอร์สเรียนต่อหุ่นยนต์และเขียนโค้ดเด็ก',
+    subtitle: 'สิทธิพิเศษ คอร์สปิดเทอม และรอบทดลองเรียนฟรีจาก BotBuilder Thailand',
     listHeading: 'โปรโมชั่นและกิจกรรม',
     items: [
       {
@@ -260,7 +260,7 @@ export const createInitialState = () => ({
           'ค่ายหุ่นยนต์ตะลุยอวกาศ 3 วันเต็ม! เรียนรู้การสร้างหุ่นยนต์สปายแวร์ หุ่นยนต์สำรวจดาวอังคาร และฐานปล่อยจรวด',
         ],
         details: [
-          'วันที่ 15 - 17 ตุลาคม 2567',
+          'จัดช่วงปิดเทอม 3 วันเต็ม',
           'เวลา 09:00 - 15:30 น.',
           'รับเกียรติบัตรเข้าร่วมกิจกรรมพร้อมผลงานสะสม',
         ],
@@ -297,9 +297,10 @@ export const createInitialState = () => ({
   }),
   coursesPage: reactive<CoursesPageState>({
     eyebrow: 'BOT BUILDER COURSES',
-    title: 'หลักสูตรที่ออกแบบมาเพื่อเด็กแต่ละช่วงวัย',
-    paragraph: 'เลือกเส้นทางการเรียนรู้ที่เหมาะกับความสนใจและระดับทักษะของบุตรหลาน',
-    buttonText: 'ดูรายละเอียดเพิ่มเติม',
+    title: 'หลักสูตรเรียนต่อหุ่นยนต์และเขียนโค้ดสำหรับเด็กแต่ละช่วงวัย',
+    paragraph:
+      'เลือกเส้นทางการเรียนรู้ต่อหุ่นยนต์ LEGO Education, Scratch, Micro:bit และ Python ที่เหมาะกับวัยและทักษะของบุตรหลาน',
+    buttonText: 'จองทดลองเรียน / สอบถามคอร์ส',
     items: [
       {
         badge: 'อายุ 4 - 6 ปี',
@@ -353,9 +354,10 @@ export const createInitialState = () => ({
     ],
   }),
   aboutPage: reactive<AboutPageState>({
-    eyebrow: 'ABOUT BOT BUILDER',
-    title: 'เราเชื่อว่าการเรียนรู้ที่ดีที่สุด คือการได้ลงมือสร้าง',
-    intro: 'Bot Builder สร้างพื้นที่การเรียนรู้ที่เด็ก ๆ ได้ทดลอง คิด และเติบโตไปพร้อมกับเทคโนโลยี',
+    eyebrow: 'ABOUT BOTBUILDER THAILAND',
+    title: 'เกี่ยวกับ BotBuilder Thailand — สถาบันสอนต่อหุ่นยนต์และเขียนโค้ดเด็ก ชลบุรี',
+    intro:
+      'BotBuilder Thailand สร้างพื้นที่การเรียนรู้ด้านหุ่นยนต์และ Coding ที่เด็ก ๆ ได้ทดลอง สร้าง คิด วิเคราะห์ และอธิบายผลงานด้วยตัวเอง',
     missionHeading: 'พันธกิจของเรา',
     missionText:
       'เราพัฒนาทักษะแห่งอนาคตผ่านการเรียนรู้ด้านวิทยาศาสตร์ เทคโนโลยี วิศวกรรมศาสตร์ และคณิตศาสตร์อย่างสนุกสนาน',

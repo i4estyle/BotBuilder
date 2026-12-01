@@ -18,22 +18,20 @@
         </section>
         <section v-else-if="item.id === 'resourcesList'" class="section">
           <div class="resource-grid">
-            <article
-              v-for="(resource, index) in resourcesPageData.items"
-              :key="index"
-              class="resource-card"
+            <RouterLink
+              v-for="article in seoArticles"
+              :key="article.slug"
+              :to="article.path"
+              class="resource-card resource-card--link"
             >
-              <q-icon
-                :name="resource.icon || 'article'"
-                :style="getStyleOverride(`resourcesPage.items.${index}.icon`)"
-              />
-              <h2 :style="getStyleOverride(`resourcesPage.items.${index}.title`)">
-                {{ resource.title }}
-              </h2>
-              <p :style="getStyleOverride(`resourcesPage.items.${index}.text`)">
-                {{ resource.text }}
-              </p>
-            </article>
+              <q-icon :name="article.icon" />
+              <span class="resource-card__meta">
+                {{ article.category }} • {{ article.readingMinutes }} นาที
+              </span>
+              <h2>{{ article.title }}</h2>
+              <p>{{ article.summary }}</p>
+              <span class="resource-card__cta">อ่านบทความเต็ม →</span>
+            </RouterLink>
           </div>
           <AdminSectionBlockLayer section-id="resourcesList" />
         </section>
@@ -53,12 +51,17 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, watch } from 'vue';
+import { RouterLink } from 'vue-router';
 import PageHero from '@/components/landing/PageHero.vue';
 import SiteFooter from '@/components/landing/SiteFooter.vue';
 import SiteHeader from '@/components/landing/SiteHeader.vue';
 import CustomSection from '@/components/landing/CustomSection.vue';
 import AdminSectionBlockLayer from '@/components/admin/sections/common/admin-section-block-layer.vue';
 import { useWebsiteEditor } from '@/composables/use-website-editor';
+import articlesData from '@/data/seo-articles.json';
+import type { SeoArticle } from '@/data/seo-types';
+
+const seoArticles: SeoArticle[] = articlesData;
 
 const {
   resourcesPage: resourcesPageData,

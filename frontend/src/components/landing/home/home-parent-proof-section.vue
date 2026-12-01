@@ -3,14 +3,20 @@
     <img
       :src="resolveAssetUrl('/src/assets/landing/inside1.jpg')"
       alt="ครูและนักเรียนในคลาส BotBuilder"
+      loading="lazy"
+      decoding="async"
     />
     <img
       :src="resolveAssetUrl('/src/assets/landing/exploringspace.png')"
       alt="เด็กกับผลงานหุ่นยนต์"
+      loading="lazy"
+      decoding="async"
     />
     <img
       :src="resolveAssetUrl('/src/assets/landing/roboticcamp.png')"
       alt="เด็กทดลองหุ่นยนต์บนสนาม"
+      loading="lazy"
+      decoding="async"
     />
   </div>
   <div class="parent-proof__copy" data-reveal>

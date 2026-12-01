@@ -1,7 +1,7 @@
 import { contentState } from './state';
 import { saveHistorySnapshot } from './history';
-import promotionsPhotoDefault from '@/assets/landing/promotions.png';
-import starterImageDefault from '@/assets/landing/playlearn.png';
+import promotionsPhotoDefault from '@/assets/landing/promotions.webp';
+import starterImageDefault from '@/assets/landing/playlearn.webp';
 
 export function addBenefitItem(): void {
   saveHistorySnapshot();

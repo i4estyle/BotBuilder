@@ -2,12 +2,12 @@
   <footer class="site-footer">
     <div class="site-footer__brand">
       <h2 :style="getStyleOverride('footer.brandTitle')">
-        {{ footerData.brandTitle || 'BOT BUILDER' }}
+        {{ footerData.brandTitle || 'BOTBUILDER THAILAND' }}
       </h2>
       <p :style="getStyleOverride('footer.brandText')">
         {{
           footerData.brandText ||
-          'ศูนย์การเรียนรู้หุ่นยนต์และนวัตกรรมสำหรับเด็ก ที่เชื่อว่าการเรียนรู้ที่ดีที่สุดคือการสร้างสรรค์ด้วยมือของตัวเอง'
+          'สถาบันต่อหุ่นยนต์และโรงเรียนสอนเขียนโค้ดสำหรับเด็ก ที่เชื่อว่าการเรียนรู้ที่ดีที่สุดคือการสร้างสรรค์ด้วยมือของตัวเอง'
         }}
       </p>
     </div>
@@ -18,6 +18,8 @@
       <RouterLink to="/courses" :style="getStyleOverride('footer.courses')">{{
         footerData.courses || 'คอร์สเรียน'
       }}</RouterLink>
+      <RouterLink to="/bangsaen">สาขาบางแสน ชลบุรี</RouterLink>
+      <RouterLink to="/sriracha">สาขาศรีราชา ชลบุรี</RouterLink>
       <RouterLink to="/about-us" :style="getStyleOverride('footer.aboutUs')">{{
         footerData.aboutUs || 'เกี่ยวกับเรา'
       }}</RouterLink>
@@ -30,11 +32,14 @@
       <RouterLink to="/promotions" :style="getStyleOverride('footer.promotion')">{{
         footerData.promotion || 'โปรโมชั่น'
       }}</RouterLink>
+      <a href="https://line.me/R/ti/p/@botbuilderthailand" target="_blank" rel="noopener noreferrer"
+        >LINE OA: @botbuilderthailand</a
+      >
       <a href="mailto:hello@botbuilder.co.th">hello@botbuilder.co.th</a>
       <RouterLink to="/privacy-policy">นโยบายความเป็นส่วนตัว</RouterLink>
     </div>
     <p class="site-footer__copyright" :style="getStyleOverride('footer.copyright')">
-      {{ footerData.copyright || '© 2024 Bot Builder Academy. Built for future engineers.' }}
+      {{ footerData.copyright || '© 2026 BotBuilder Thailand. All rights reserved.' }}
     </p>
     <AdminSectionBlockLayer section-id="footer" />
   </footer>

@@ -11,6 +11,8 @@
       <img
         :src="resolveAssetUrl('/src/assets/landing/exploringspace.png')"
         alt="เด็กกำลังโชว์ผลงานหุ่นยนต์"
+        loading="lazy"
+        decoding="async"
       />
       <div class="student-projects__overlay">
         <span>STUDENT PROJECT</span>
@@ -23,6 +25,8 @@
         <img
           :src="resolveAssetUrl('/src/assets/landing/playlearn.png')"
           alt="เด็กกำลังประกอบโมเดล"
+          loading="lazy"
+          decoding="async"
         />
         <div class="student-projects__overlay">
           <span>PROCESS</span>
@@ -33,6 +37,8 @@
         <img
           :src="resolveAssetUrl('/src/assets/landing/roboticcamp.png')"
           alt="บรรยากาศสนามหุ่นยนต์"
+          loading="lazy"
+          decoding="async"
         />
         <div class="student-projects__overlay">
           <span>MISSION</span>

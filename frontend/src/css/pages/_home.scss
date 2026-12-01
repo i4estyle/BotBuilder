@@ -56,13 +56,13 @@
 .hero__copy .hero__kicker {
   margin: 0;
   color: #167a52;
-  font-size: 16px;
-  font-weight: 900;
-  letter-spacing: 0.14em;
-  line-height: 1.4;
-  text-transform: uppercase;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.45;
 }
-.hero__copy h1 {
+.hero__copy .hero__slogan,
+.hero__copy h1:not(.hero__kicker) {
   margin: 18px 0 22px;
   color: var(--green);
   max-width: 680px;
@@ -71,14 +71,17 @@
   letter-spacing: -0.035em;
   line-height: 1.18;
 }
-.hero__copy h1 span {
+.hero__copy .hero__slogan span,
+.hero__copy h1:not(.hero__kicker) span {
   display: block;
   white-space: pre-line;
 }
-.hero__copy h1 span:first-child {
+.hero__copy .hero__slogan span:first-child,
+.hero__copy h1:not(.hero__kicker) span:first-child {
   color: var(--red);
 }
-.hero__copy h1 span:last-child {
+.hero__copy .hero__slogan span:last-child,
+.hero__copy h1:not(.hero__kicker) span:last-child {
   color: var(--green);
 }
 .hero__copy p {
@@ -980,6 +983,7 @@
   padding: 16px;
 }
 .benefit-card h3,
+.course-card h2,
 .course-card h3 {
   font:
     700 24px Montserrat,
@@ -1060,6 +1064,7 @@
   flex-direction: column;
   flex: 1;
 }
+.course-card__content h2,
 .course-card__content h3 {
   margin: 0;
 }
@@ -1261,6 +1266,19 @@
 .cta p,
 .cta .app-button {
   position: relative;
+}
+.branch-card__detail-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 10px;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 .cta__dots {
   position: absolute;

@@ -19,6 +19,26 @@
   transform: translateY(-4px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
 }
+.resource-card--link {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+}
+.resource-card__meta {
+  display: block;
+  margin-top: 12px;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+}
+.resource-card__cta {
+  margin-top: auto;
+  padding-top: 12px;
+  color: var(--red);
+  font-size: 14px;
+  font-weight: 700;
+}
 .resource-card .q-icon {
   color: var(--green);
   font-size: 44px;

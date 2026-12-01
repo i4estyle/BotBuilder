@@ -35,6 +35,15 @@
       ]
     },
     {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
       "source": "/admin/:path*",
       "headers": [
         {
@@ -136,6 +145,26 @@
       "destination": "/resources/index.html"
     },
     {
+      "source": "/resources/how-to-choose-robotics-coding-school",
+      "destination": "/resources/how-to-choose-robotics-coding-school/index.html"
+    },
+    {
+      "source": "/resources/robotics-coding-by-age-3-to-16",
+      "destination": "/resources/robotics-coding-by-age-3-to-16/index.html"
+    },
+    {
+      "source": "/resources/lego-spike-prime-guide",
+      "destination": "/resources/lego-spike-prime-guide/index.html"
+    },
+    {
+      "source": "/resources/scratch-to-python-for-kids",
+      "destination": "/resources/scratch-to-python-for-kids/index.html"
+    },
+    {
+      "source": "/resources/fll-wro-robotics-competition-guide",
+      "destination": "/resources/fll-wro-robotics-competition-guide/index.html"
+    },
+    {
       "source": "/about-us",
       "destination": "/about-us/index.html"
     },
@@ -144,8 +173,16 @@
       "destination": "/privacy-policy/index.html"
     },
     {
+      "source": "/bangsaen",
+      "destination": "/bangsaen/index.html"
+    },
+    {
+      "source": "/sriracha",
+      "destination": "/sriracha/index.html"
+    },
+    {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     }
   ]
 }

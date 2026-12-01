@@ -4,33 +4,60 @@
   "pages": [
     {
       "path": "/",
-      "title": "BotBuilder Thailand | สถาบันสอนหุ่นยนต์และ Coding เด็ก",
-      "description": "BotBuilder Thailand สถาบันเสริมทักษะเด็กด้านหุ่นยนต์และการเขียนโปรแกรมด้วย LEGO Education, STEM, Robotics, Coding และ Problem Solving ที่บางแสนและศรีราชา"
-    },
-    {
-      "path": "/promotions",
-      "title": "โปรโมชั่นคอร์สเรียนหุ่นยนต์และ Coding | BotBuilder",
-      "description": "ดูโปรโมชั่นและกิจกรรมพิเศษสำหรับคอร์สหุ่นยนต์ Coding และ STEM สำหรับเด็กจาก BotBuilder Thailand"
+      "title": "BotBuilder Thailand | สถาบันต่อหุ่นยนต์และโรงเรียนสอนเขียนโค้ดเด็ก",
+      "description": "สถาบันต่อหุ่นยนต์และโรงเรียนสอนเขียนโค้ดสำหรับเด็ก อายุ 3–16 ปี ด้วย LEGO Education, Scratch, Micro:bit และ Python เน้นลงมือทำจริง สาขาบางแสนและศรีราชา ชลบุรี",
+      "keywords": [
+        "สถาบันต่อหุ่นยนต์",
+        "โรงเรียนสอนต่อหุ่นยนต์",
+        "โรงเรียนสอนเขียนโค้ด",
+        "เรียนต่อหุ่นยนต์เด็ก",
+        "เรียน Coding เด็ก ชลบุรี"
+      ]
     },
     {
       "path": "/courses",
-      "title": "หลักสูตรหุ่นยนต์และ Coding เด็ก | BotBuilder Thailand",
-      "description": "หลักสูตร LEGO Education, Robotics, Coding และ STEM สำหรับเด็ก เรียนผ่านการลงมือทำและพัฒนาทักษะ Problem Solving"
+      "title": "คอร์สเรียนต่อหุ่นยนต์และเขียนโค้ดเด็ก 3–16 ปี | BotBuilder",
+      "description": "หลักสูตรเรียนต่อหุ่นยนต์และเขียนโค้ดสำหรับเด็ก ครบทุกช่วงวัย 3–16 ปี ทั้ง LEGO Education, Spike Prime, Scratch, Micro:bit, Python และเตรียมแข่งหุ่นยนต์ FLL/WRO",
+      "keywords": [
+        "คอร์สเรียนต่อหุ่นยนต์เด็ก",
+        "คอร์สสอนเขียนโค้ดเด็ก",
+        "เรียน LEGO Spike Prime",
+        "เรียน Scratch เด็ก",
+        "เรียน Python เด็ก"
+      ]
+    },
+    {
+      "path": "/promotions",
+      "title": "โปรโมชั่นเรียนต่อหุ่นยนต์และทดลองเรียนฟรี | BotBuilder Thailand",
+      "description": "รวมโปรโมชั่นคอร์สเรียนต่อหุ่นยนต์ เขียนโค้ด ค่ายปิดเทอม Holiday Camp และสิทธิ์จองทดลองเรียนฟรีสำหรับเด็ก ที่ BotBuilder สาขาบางแสนและศรีราชา",
+      "keywords": [
+        "โปรโมชั่นเรียนหุ่นยนต์เด็ก",
+        "ทดลองเรียนหุ่นยนต์ฟรี",
+        "ค่ายหุ่นยนต์ปิดเทอม ชลบุรี"
+      ]
     },
     {
       "path": "/resources",
-      "title": "บทความและสื่อการเรียนรู้ STEM | BotBuilder",
-      "description": "บทความและสื่อการเรียนรู้ด้านหุ่นยนต์ Coding, LEGO Education และ STEM สำหรับเด็กและผู้ปกครอง"
+      "title": "บทความและคู่มือเรียนต่อหุ่นยนต์-เขียนโค้ดเด็ก | BotBuilder",
+      "description": "คลังบทความและคู่มือสำหรับผู้ปกครอง วิธีเลือกโรงเรียนสอนต่อหุ่นยนต์และเขียนโค้ดเด็ก คู่มือ LEGO Spike Prime, Scratch, Python และการเตรียมแข่ง FLL/WRO",
+      "keywords": [
+        "บทความเรียนหุ่นยนต์เด็ก",
+        "วิธีเลือกโรงเรียนสอนเขียนโค้ด",
+        "คู่มือ LEGO Spike Prime",
+        "เตรียมแข่งหุ่นยนต์ FLL WRO"
+      ]
     },
     {
       "path": "/about-us",
-      "title": "เกี่ยวกับ BotBuilder Thailand | สถาบันหุ่นยนต์เด็ก",
-      "description": "รู้จัก BotBuilder Thailand สถาบันพัฒนาทักษะเด็กด้านหุ่นยนต์ Coding และ STEM พร้อมสาขาบางแสนและศรีราชา"
+      "title": "เกี่ยวกับ BotBuilder Thailand | สถาบันสอนต่อหุ่นยนต์ ชลบุรี",
+      "description": "รู้จัก BotBuilder Thailand สถาบันสอนต่อหุ่นยนต์ เขียนโค้ด และ STEM สำหรับเด็ก เน้นลงมือสร้าง คิด วิเคราะห์ และอธิบายได้จริง เปิดสอน 2 สาขา บางแสนและศรีราชา",
+      "keywords": ["BotBuilder Thailand", "สถาบันสอนต่อหุ่นยนต์ ชลบุรี", "สถาบัน STEM เด็ก"]
     },
     {
       "path": "/privacy-policy",
       "title": "นโยบายความเป็นส่วนตัว | BotBuilder Thailand",
-      "description": "นโยบายความเป็นส่วนตัวของ BotBuilder Thailand อธิบายการเก็บ ใช้ และคุ้มครองข้อมูลส่วนบุคคลของผู้ใช้งานเว็บไซต์"
+      "description": "นโยบายความเป็นส่วนตัวของ BotBuilder Thailand อธิบายการเก็บ ใช้ และคุ้มครองข้อมูลส่วนบุคคลของผู้ใช้งานเว็บไซต์และผู้ปกครอง",
+      "keywords": ["นโยบายความเป็นส่วนตัว BotBuilder Thailand"]
     }
   ]
 }

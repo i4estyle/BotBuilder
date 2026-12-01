@@ -3,6 +3,8 @@
     <img
       :src="resolveAssetUrl('/src/assets/landing/inside1.jpg')"
       alt="เด็ก ๆ กำลังเรียนรู้และสร้างหุ่นยนต์"
+      loading="lazy"
+      decoding="async"
     />
   </div>
   <div class="course-matcher__content" data-reveal>

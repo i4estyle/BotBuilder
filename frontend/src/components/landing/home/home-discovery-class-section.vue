@@ -3,6 +3,8 @@
     <img
       :src="resolveAssetUrl('/src/assets/landing/playlearn.png')"
       alt="เด็กกำลังทดลองเรียนหุ่นยนต์ที่ BotBuilder"
+      loading="lazy"
+      decoding="async"
     />
     <div class="discovery-class__photo-caption">
       <span>ROBOTICS DISCOVERY CLASS</span>

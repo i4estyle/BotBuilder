@@ -6,7 +6,15 @@
         index !== undefined ? getStyleOverride(`coursesPage.items.${index}.image`) : undefined
       "
     >
-      <img :src="resolveAssetUrl(image)" :alt="title" class="course-card__image" />
+      <img
+        :src="resolveAssetUrl(image)"
+        :alt="title"
+        width="960"
+        height="960"
+        loading="lazy"
+        decoding="async"
+        class="course-card__image"
+      />
       <span
         v-if="badge"
         class="course-card__badge"
@@ -17,13 +25,13 @@
       >
     </div>
     <div class="course-card__content">
-      <h3
+      <h2
         :style="
           index !== undefined ? getStyleOverride(`coursesPage.items.${index}.title`) : undefined
         "
       >
         {{ title }}
-      </h3>
+      </h2>
       <div v-if="Array.isArray(description)">
         <p
           v-for="(line, i) in description"
@@ -47,9 +55,9 @@
       >
         {{ description }}
       </p>
-      <AppButton variant="red">
+      <AppButton variant="red" href="https://line.me/R/ti/p/@botbuilderthailand">
         <span :style="getStyleOverride('coursesPage.buttonText')">
-          {{ buttonText || 'ดูรายละเอียดเพิ่มเติม' }}
+          {{ buttonText || 'จองทดลองเรียน / สอบถามคอร์ส' }}
         </span>
       </AppButton>
     </div>

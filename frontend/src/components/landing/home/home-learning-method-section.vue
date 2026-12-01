@@ -35,6 +35,8 @@
     <img
       :src="resolveAssetUrl('/src/assets/landing/Bot Builder-390.jpg')"
       alt="กระบวนการเรียนรู้ของ BotBuilder"
+      loading="lazy"
+      decoding="async"
     />
   </div>
 </template>

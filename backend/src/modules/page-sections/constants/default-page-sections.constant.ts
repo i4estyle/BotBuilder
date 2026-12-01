@@ -404,23 +404,24 @@ export const DEFAULT_SECTIONS_TH: Record<
       button: 'ลงทะเบียนเรียนฟรี',
     },
     footer: {
-      brandTitle: 'BOT BUILDER',
+      brandTitle: 'BOTBUILDER THAILAND',
       brandText:
-        'ศูนย์การเรียนรู้หุ่นยนต์และนวัตกรรมสำหรับเด็ก ที่เชื่อว่าการเรียนรู้ที่ดีที่สุดคือการสร้างสรรค์ด้วยมือของตัวเอง',
+        'สถาบันต่อหุ่นยนต์และโรงเรียนสอนเขียนโค้ดสำหรับเด็ก ที่เชื่อว่าการเรียนรู้ที่ดีที่สุดคือการสร้างสรรค์และลงมือทำด้วยตัวเอง',
       quickLinks: 'ลิงก์ด่วน',
       courses: 'คอร์สเรียน',
       aboutUs: 'เกี่ยวกับเรา',
       resources: 'คลังความรู้',
       support: 'ช่วยเหลือ',
       promotion: 'โปรโมชั่น',
-      copyright: '© 2024 Bot Builder Academy. Built for future engineers.',
+      copyright: '© 2026 BotBuilder Thailand. All rights reserved.',
     },
   },
   promotions: {
     promotionsPage: {
       eyebrow: 'PROMOTIONS',
-      title: 'โปรโมชั่น',
-      subtitle: 'สิทธิพิเศษและคอร์สเรียนสนุก ๆ จาก Bot Builder',
+      title: 'โปรโมชั่นคอร์สเรียนต่อหุ่นยนต์และเขียนโค้ดเด็ก',
+      subtitle:
+        'สิทธิพิเศษ คอร์สปิดเทอม และรอบทดลองเรียนฟรีจาก BotBuilder Thailand',
       listHeading: 'โปรโมชั่นและกิจกรรม',
       items: [
         {
@@ -457,7 +458,7 @@ export const DEFAULT_SECTIONS_TH: Record<
             'ค่ายหุ่นยนต์ตะลุยอวกาศ 3 วันเต็ม! เรียนรู้การสร้างหุ่นยนต์สปายแวร์ หุ่นยนต์สำรวจดาวอังคาร และฐานปล่อยจรวด',
           ],
           details: [
-            'วันที่ 15 - 17 ตุลาคม 2567',
+            'จัดช่วงปิดเทอม 3 วันเต็ม',
             'เวลา 09:00 - 15:30 น.',
             'รับเกียรติบัตรเข้าร่วมกิจกรรมพร้อมผลงานสะสม',
           ],
@@ -502,10 +503,10 @@ export const DEFAULT_SECTIONS_TH: Record<
   courses: {
     coursesPage: {
       eyebrow: 'BOT BUILDER COURSES',
-      title: 'หลักสูตรที่ออกแบบมาเพื่อเด็กแต่ละช่วงวัย',
+      title: 'หลักสูตรเรียนต่อหุ่นยนต์และเขียนโค้ดสำหรับเด็กแต่ละช่วงวัย',
       paragraph:
-        'เลือกเส้นทางการเรียนรู้ที่เหมาะกับความสนใจและระดับทักษะของบุตรหลาน',
-      buttonText: 'ดูรายละเอียดเพิ่มเติม',
+        'เลือกเส้นทางการเรียนรู้ต่อหุ่นยนต์ LEGO Education, Scratch, Micro:bit และ Python ที่เหมาะกับวัยและทักษะของบุตรหลาน',
+      buttonText: 'จองทดลองเรียน / สอบถามคอร์ส',
       items: [
         {
           badge: 'อายุ 4 - 6 ปี',
@@ -564,10 +565,11 @@ export const DEFAULT_SECTIONS_TH: Record<
   },
   about: {
     aboutPage: {
-      eyebrow: 'ABOUT BOT BUILDER',
-      title: 'เราเชื่อว่าการเรียนรู้ที่ดีที่สุด คือการได้ลงมือสร้าง',
+      eyebrow: 'ABOUT BOTBUILDER THAILAND',
+      title:
+        'เกี่ยวกับ BotBuilder Thailand — สถาบันสอนต่อหุ่นยนต์และเขียนโค้ดเด็ก ชลบุรี',
       intro:
-        'Bot Builder สร้างพื้นที่การเรียนรู้ที่เด็ก ๆ ได้ทดลอง คิด และเติบโตไปพร้อมกับเทคโนโลยี',
+        'BotBuilder Thailand สร้างพื้นที่การเรียนรู้ด้านหุ่นยนต์และ Coding ที่เด็ก ๆ ได้ทดลอง สร้าง คิด วิเคราะห์ และอธิบายผลงานด้วยตัวเอง',
       missionHeading: 'พันธกิจของเรา',
       missionText:
         'เราพัฒนาทักษะแห่งอนาคตผ่านการเรียนรู้ด้านวิทยาศาสตร์ เทคโนโลยี วิศวกรรมศาสตร์ และคณิตศาสตร์อย่างสนุกสนาน',
