@@ -35,7 +35,6 @@
       <a href="https://line.me/R/ti/p/@botbuilderthailand" target="_blank" rel="noopener noreferrer"
         >LINE OA: @botbuilderthailand</a
       >
-      <a href="mailto:hello@botbuilder.co.th">hello@botbuilder.co.th</a>
       <RouterLink to="/privacy-policy">นโยบายความเป็นส่วนตัว</RouterLink>
     </div>
     <p class="site-footer__copyright" :style="getStyleOverride('footer.copyright')">
