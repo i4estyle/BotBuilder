@@ -26,35 +26,43 @@ export interface LoadingMilestone {
 export interface LoadingMotionConfig {
   pointerLerp: number;
   maxTiltDeg: number;
+  maxShiftPx: number;
   spotlightRadiusPx: number;
+  ringRadius: number;
+  ringCircumference: number;
 }
 
 export interface LoadingThemeConfig {
   backdropColor: string;
-  surfaceElevated: string;
-  surfaceMuted: string;
-  borderSubtle: string;
+  backdropOverlay: string;
+  medallionSurface: string;
+  medallionBorder: string;
+  medallionShadow: string;
+  medallionHoverShadow: string;
+  medallionInsetHighlight: string;
+  floorShadow: string;
   brandGreen: string;
+  brandGreenSoft: string;
   brandGreenBright: string;
   brandRed: string;
+  brandRedSoft: string;
   textPrimary: string;
   textSecondary: string;
   textMuted: string;
+  trackColor: string;
   barFillGradient: string;
-  gridLineColor: string;
+  blobGreen: string;
+  blobRed: string;
   spotlightColor: string;
-  completedBorderColor: string;
   sheenColor: string;
-  frameShadow: string;
+  dotHoverShadow: string;
+  dotActiveShadow: string;
 }
 
 export interface LoadingConfig {
   title: string;
-  kicker: string;
   badgeTextTh: string;
   badgeTextEn: string;
-  statusLiveTh: string;
-  statusLiveEn: string;
   ariaLabelTh: string;
   ariaLabelEn: string;
   progressAriaLabelTh: string;
@@ -78,11 +86,11 @@ export interface UseAppLoadingReturn {
   currentProgress: Ref<number>;
   roundedProgress: ComputedRef<number>;
   formattedPercent: ComputedRef<string>;
+  ringDashOffset: ComputedRef<number>;
   phase: Ref<LoadingPhase>;
   isVisible: Ref<boolean>;
   locale: Ref<LoadingLocale>;
   badgeText: ComputedRef<string>;
-  statusLiveText: ComputedRef<string>;
   ariaLabel: ComputedRef<string>;
   progressAriaLabel: ComputedRef<string>;
   displayedStepLabel: ComputedRef<string>;

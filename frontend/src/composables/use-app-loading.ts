@@ -64,6 +64,10 @@ export function useAppLoading(): UseAppLoadingReturn {
   let targetTiltY = 0;
   let currentTiltX = 0;
   let currentTiltY = 0;
+  let targetShiftX = 0;
+  let targetShiftY = 0;
+  let currentShiftX = 0;
+  let currentShiftY = 0;
   let targetPointerOpacity = 0;
   let currentPointerOpacity = 0;
 
@@ -73,12 +77,13 @@ export function useAppLoading(): UseAppLoadingReturn {
 
   const formattedPercent = computed((): string => String(roundedProgress.value).padStart(2, '0'));
 
+  const ringDashOffset = computed((): number => {
+    const ratio = clamp(currentProgress.value / 100, 0, 1);
+    return LOADING_CONFIG.motion.ringCircumference * (1 - ratio);
+  });
+
   const badgeText = computed((): string =>
     isEnglish.value ? LOADING_CONFIG.badgeTextEn : LOADING_CONFIG.badgeTextTh,
-  );
-
-  const statusLiveText = computed((): string =>
-    isEnglish.value ? LOADING_CONFIG.statusLiveEn : LOADING_CONFIG.statusLiveTh,
   );
 
   const ariaLabel = computed((): string =>
@@ -146,6 +151,8 @@ export function useAppLoading(): UseAppLoadingReturn {
     if (reset) {
       element.style.setProperty('--tilt-x', '0deg');
       element.style.setProperty('--tilt-y', '0deg');
+      element.style.setProperty('--shift-x', '0px');
+      element.style.setProperty('--shift-y', '0px');
       element.style.setProperty('--pointer-opacity', '0');
       return;
     }
@@ -155,12 +162,16 @@ export function useAppLoading(): UseAppLoadingReturn {
     currentPy += (targetPy - currentPy) * lerp;
     currentTiltX += (targetTiltX - currentTiltX) * lerp;
     currentTiltY += (targetTiltY - currentTiltY) * lerp;
+    currentShiftX += (targetShiftX - currentShiftX) * lerp;
+    currentShiftY += (targetShiftY - currentShiftY) * lerp;
     currentPointerOpacity += (targetPointerOpacity - currentPointerOpacity) * lerp;
 
     element.style.setProperty('--pointer-x', `${currentPx.toFixed(2)}%`);
     element.style.setProperty('--pointer-y', `${currentPy.toFixed(2)}%`);
     element.style.setProperty('--tilt-x', `${currentTiltX.toFixed(3)}deg`);
     element.style.setProperty('--tilt-y', `${currentTiltY.toFixed(3)}deg`);
+    element.style.setProperty('--shift-x', `${currentShiftX.toFixed(2)}px`);
+    element.style.setProperty('--shift-y', `${currentShiftY.toFixed(2)}px`);
     element.style.setProperty('--pointer-opacity', currentPointerOpacity.toFixed(3));
   };
 
@@ -170,10 +181,14 @@ export function useAppLoading(): UseAppLoadingReturn {
     const height = window.innerHeight || 1;
     const nx = clamp(event.clientX / width, 0, 1);
     const ny = clamp(event.clientY / height, 0, 1);
+    const dx = (nx - 0.5) * 2;
+    const dy = (ny - 0.5) * 2;
     targetPx = nx * 100;
     targetPy = ny * 100;
-    targetTiltY = (nx - 0.5) * 2 * LOADING_CONFIG.motion.maxTiltDeg;
-    targetTiltX = (0.5 - ny) * 2 * LOADING_CONFIG.motion.maxTiltDeg;
+    targetTiltY = dx * LOADING_CONFIG.motion.maxTiltDeg;
+    targetTiltX = -dy * LOADING_CONFIG.motion.maxTiltDeg;
+    targetShiftX = dx * LOADING_CONFIG.motion.maxShiftPx;
+    targetShiftY = dy * LOADING_CONFIG.motion.maxShiftPx;
     targetPointerOpacity = 1;
   };
 
@@ -181,6 +196,8 @@ export function useAppLoading(): UseAppLoadingReturn {
     if (!isInteractivePointer) return;
     targetTiltX = 0;
     targetTiltY = 0;
+    targetShiftX = 0;
+    targetShiftY = 0;
     targetPointerOpacity = 0;
   };
 
@@ -248,11 +265,11 @@ export function useAppLoading(): UseAppLoadingReturn {
     currentProgress,
     roundedProgress,
     formattedPercent,
+    ringDashOffset,
     phase,
     isVisible,
     locale,
     badgeText,
-    statusLiveText,
     ariaLabel,
     progressAriaLabel,
     displayedStepLabel,
