@@ -39,6 +39,8 @@ async function bootstrap(): Promise<void> {
   //allow orgin
   const rawFrontendUrl = process.env.FRONTEND_URL;
   const defaultAllowedOrigins = [
+    'https://www.botbuilderthailand.com',
+    'https://botbuilderthailand.com',
     'https://botbuilder-web.vercel.app',
     'http://localhost:9000',
     'http://localhost:3000',
