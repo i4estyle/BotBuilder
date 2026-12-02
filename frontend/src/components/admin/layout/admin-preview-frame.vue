@@ -44,152 +44,15 @@
           'admin-preview-scroll-wrapper',
           `admin-preview-scroll-wrapper--${viewportMode}`,
           'landing-page',
-          activePage === 'promotions'
-            ? 'promotions-page'
-            : activePage === 'courses'
-              ? 'courses-page'
-              : activePage === 'resources'
-                ? 'resources-page'
-                : activePage === 'about'
-                  ? 'about-page'
-                  : '',
+          activePageClass,
         ]"
       >
-        <template v-for="item in visibleNavSections" :key="item.id">
-          <PreviewSectionHeader
-            v-if="item.id === 'header'"
-            :is-active="activeSectionId === 'header'"
-            @select="selectSection"
-          />
-          <PreviewSectionHero
-            v-else-if="item.id === 'hero'"
-            :is-active="activeSectionId === 'hero'"
-            @select="selectSection"
-          />
-          <PreviewSectionBenefits
-            v-else-if="item.id === 'benefits'"
-            :is-active="activeSectionId === 'benefits'"
-            @select="selectSection"
-          />
-          <PreviewSectionActivityFormats
-            v-else-if="item.id === 'activityFormats'"
-            :is-active="activeSectionId === 'activityFormats'"
-            @select="selectSection"
-          />
-          <PreviewSectionCourseMatcher
-            v-else-if="item.id === 'courseMatcher'"
-            :is-active="activeSectionId === 'courseMatcher'"
-            @select="selectSection"
-          />
-          <PreviewSectionLearningMethod
-            v-else-if="item.id === 'learningMethod'"
-            :is-active="activeSectionId === 'learningMethod'"
-            @select="selectSection"
-          />
-          <PreviewSectionStudentProjects
-            v-else-if="item.id === 'studentProjects'"
-            :is-active="activeSectionId === 'studentProjects'"
-            @select="selectSection"
-          />
-          <PreviewSectionParentProof
-            v-else-if="item.id === 'parentProof'"
-            :is-active="activeSectionId === 'parentProof'"
-            @select="selectSection"
-          />
-          <PreviewSectionDiscoveryClass
-            v-else-if="item.id === 'discoveryClass'"
-            :is-active="activeSectionId === 'discoveryClass'"
-            @select="selectSection"
-          />
-          <PreviewSectionGallery
-            v-else-if="item.id === 'gallery'"
-            :is-active="activeSectionId === 'gallery'"
-            @select="selectSection"
-          />
-          <PreviewSectionActivityGallery
-            v-else-if="item.id === 'activityGallery'"
-            :is-active="activeSectionId === 'activityGallery'"
-            @select="selectSection"
-          />
-          <PreviewSectionQuiz
-            v-else-if="item.id === 'quiz'"
-            :is-active="activeSectionId === 'quiz'"
-            @select="selectSection"
-          />
-          <PreviewSectionBranches
-            v-else-if="item.id === 'branches'"
-            :is-active="activeSectionId === 'branches'"
-            @select="selectSection"
-          />
-          <PreviewSectionFaq
-            v-else-if="item.id === 'faq'"
-            :is-active="activeSectionId === 'faq'"
-            @select="selectSection"
-          />
-          <PreviewSectionCta
-            v-else-if="item.id === 'cta'"
-            :is-active="activeSectionId === 'cta'"
-            @select="selectSection"
-          />
-          <PreviewSectionPromotionsHero
-            v-else-if="item.id === 'promotionsHero'"
-            :is-active="activeSectionId === 'promotionsHero'"
-            @select="selectSection"
-          />
-          <PreviewSectionPromotionsList
-            v-else-if="item.id === 'promotionsList'"
-            :is-active="activeSectionId === 'promotionsList'"
-            @select="selectSection"
-          />
-          <PreviewSectionPromotionsCta
-            v-else-if="item.id === 'promotionsCta'"
-            :is-active="activeSectionId === 'promotionsCta'"
-            @select="selectSection"
-          />
-          <PreviewSectionCoursesHero
-            v-else-if="item.id === 'coursesHero'"
-            :is-active="activeSectionId === 'coursesHero'"
-            @select="selectSection"
-          />
-          <PreviewSectionCoursesList
-            v-else-if="item.id === 'coursesList'"
-            :is-active="activeSectionId === 'coursesList'"
-            @select="selectSection"
-          />
-          <PreviewSectionResourcesHero
-            v-else-if="item.id === 'resourcesHero'"
-            :is-active="activeSectionId === 'resourcesHero'"
-            @select="selectSection"
-          />
-          <PreviewSectionResourcesList
-            v-else-if="item.id === 'resourcesList'"
-            :is-active="activeSectionId === 'resourcesList'"
-            @select="selectSection"
-            @open-icon-picker="openIconPicker"
-          />
-          <PreviewSectionAboutHero
-            v-else-if="item.id === 'aboutHero'"
-            :is-active="activeSectionId === 'aboutHero'"
-            @select="selectSection"
-          />
-          <PreviewSectionAboutMission
-            v-else-if="item.id === 'aboutMission'"
-            :is-active="activeSectionId === 'aboutMission'"
-            @select="selectSection"
-          />
-          <PreviewSectionFooter
-            v-else-if="item.id === 'footer'"
-            :is-active="activeSectionId === 'footer'"
-            @select="selectSection"
-          />
-          <PreviewSectionCustomBlock
-            v-else-if="getCustomBlock(item.id)"
-            :block-id="item.id"
-            :is-active="activeSectionId === item.id"
-            @select="selectSection"
-            @open-icon-picker="openIconPicker"
-          />
-        </template>
+        <PageSectionRenderer
+          editable
+          :active-section-id="activeSectionId"
+          @select="selectSection"
+          @open-icon-picker="openIconPicker"
+        />
         <div v-if="visibleNavSections.length === 0" class="admin-preview-empty">
           ทุกส่วนของหน้านี้ถูกซ่อนอยู่ เปิดการแสดงผลได้จากแถบโครงสร้างหน้าด้านซ้าย
         </div>
@@ -334,11 +197,6 @@
             <span>ย้าย</span>
           </div>
           <div class="admin-text-toolbar__divider" />
-          <button class="admin-text-toolbar__btn" @click="triggerIconForActiveInline">
-            <q-icon name="grid_view" size="14px" />
-            <span>เปลี่ยนไอคอน</span>
-          </button>
-          <div class="admin-text-toolbar__divider" />
           <label class="admin-text-toolbar__color-picker-label">
             <input
               type="color"
@@ -359,14 +217,14 @@
             @click="confirmActiveInline"
           >
             <q-icon name="check" size="14px" />
-            <q-tooltip>บันทึก</q-tooltip>
+            <q-tooltip>เสร็จสิ้น</q-tooltip>
           </button>
           <button
             class="admin-free-block__btn admin-free-block__btn--delete"
             @click="deleteActiveInline"
           >
             <q-icon name="close" size="14px" />
-            <q-tooltip>ลบ</q-tooltip>
+            <q-tooltip>ซ่อนองค์ประกอบ</q-tooltip>
           </button>
         </div>
 
@@ -414,47 +272,28 @@ import {
 } from 'vue';
 import { Notify } from 'quasar';
 import AdminImageCropper from '@/components/admin/modals/admin-image-cropper.vue';
-import PreviewSectionHeader from '@/components/admin/sections/preview/home/preview-section-header.vue';
-import PreviewSectionHero from '@/components/admin/sections/preview/home/preview-section-hero.vue';
-import PreviewSectionBenefits from '@/components/admin/sections/preview/home/preview-section-benefits.vue';
-import PreviewSectionActivityFormats from '@/components/admin/sections/preview/home/preview-section-activity-formats.vue';
-import PreviewSectionCourseMatcher from '@/components/admin/sections/preview/home/preview-section-course-matcher.vue';
-import PreviewSectionLearningMethod from '@/components/admin/sections/preview/home/preview-section-learning-method.vue';
-import PreviewSectionStudentProjects from '@/components/admin/sections/preview/home/preview-section-student-projects.vue';
-import PreviewSectionParentProof from '@/components/admin/sections/preview/home/preview-section-parent-proof.vue';
-import PreviewSectionDiscoveryClass from '@/components/admin/sections/preview/home/preview-section-discovery-class.vue';
-import PreviewSectionGallery from '@/components/admin/sections/preview/home/preview-section-gallery.vue';
-import PreviewSectionActivityGallery from '@/components/admin/sections/preview/home/preview-section-activity-gallery.vue';
-import PreviewSectionQuiz from '@/components/admin/sections/preview/home/preview-section-quiz.vue';
-import PreviewSectionBranches from '@/components/admin/sections/preview/home/preview-section-branches.vue';
-import PreviewSectionFaq from '@/components/admin/sections/preview/home/preview-section-faq.vue';
-import PreviewSectionCta from '@/components/admin/sections/preview/home/preview-section-cta.vue';
-import PreviewSectionPromotionsHero from '@/components/admin/sections/preview/promotions/preview-section-promotions-hero.vue';
-import PreviewSectionPromotionsList from '@/components/admin/sections/preview/promotions/preview-section-promotions-list.vue';
-import PreviewSectionPromotionsCta from '@/components/admin/sections/preview/promotions/preview-section-promotions-cta.vue';
-import PreviewSectionCoursesHero from '@/components/admin/sections/preview/courses/preview-section-courses-hero.vue';
-import PreviewSectionCoursesList from '@/components/admin/sections/preview/courses/preview-section-courses-list.vue';
-import PreviewSectionResourcesHero from '@/components/admin/sections/preview/resources/preview-section-resources-hero.vue';
-import PreviewSectionResourcesList from '@/components/admin/sections/preview/resources/preview-section-resources-list.vue';
-import PreviewSectionAboutHero from '@/components/admin/sections/preview/about/preview-section-about-hero.vue';
-import PreviewSectionAboutMission from '@/components/admin/sections/preview/about/preview-section-about-mission.vue';
-import PreviewSectionFooter from '@/components/admin/sections/preview/home/preview-section-footer.vue';
-import PreviewSectionCustomBlock from '@/components/admin/sections/preview/custom/preview-section-custom-block.vue';
-import {
-  useWebsiteEditor,
-  getInlineEditableElements,
-  getInlineSectionId,
-  type InlineDomState,
-} from '@/composables/use-website-editor';
+import PageSectionRenderer from '@/components/landing/page-section-renderer.vue';
+import { useWebsiteEditor, type ActivePage } from '@/composables/use-website-editor';
 import { uploadImageFile } from '@/utils/upload-helper';
+
+const PAGE_CLASS_MAP: Record<ActivePage, string> = {
+  home: '',
+  promotions: 'promotions-page',
+  courses: 'courses-page',
+  resources: 'resources-page',
+  about: 'about-page',
+};
 
 const {
   activePage,
   header: headerData,
   hero: heroData,
-  gallery: galleryData,
   activityFormats: activityFormatsData,
-  activityGallery: activityGalleryData,
+  courseMatcher: courseMatcherData,
+  learningMethod: learningMethodData,
+  studentProjects: studentProjectsData,
+  parentProof: parentProofData,
+  discoveryClass: discoveryClassData,
   promotionsPage: promotionsPageData,
   coursesPage: coursesPageData,
   aboutPage: aboutPageData,
@@ -464,11 +303,12 @@ const {
   viewportMode,
   availableIcons,
   imageBlockSizes,
-  getDefaultImageSrcs,
   saveHistorySnapshot,
   setStyleOverride,
   markDirty,
 } = useWebsiteEditor();
+
+const activePageClass = computed((): string => PAGE_CLASS_MAP[activePage.value] || '');
 
 function getCustomBlock(id: string) {
   return customBlocks.find((b) => b.id === id);
@@ -495,29 +335,13 @@ function updateContainerWidth(): void {
   }
 }
 
-watch(
-  () => activeSectionId.value,
-  async (newId) => {
-    if (!newId) return;
-    await nextTick();
-    const kebabId = newId.replace(/([A-Z])/g, '-$1').toLowerCase();
-    const targetEl =
-      document.getElementById(`preview-section-${kebabId}`) ||
-      document.getElementById(`preview-section-${newId}`);
-    if (targetEl) {
-      targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  },
-  { immediate: true },
-);
-
-const targetWidth = computed(() => {
+const targetWidth = computed((): number => {
   if (viewportMode.value === 'mobile') return 390;
   if (viewportMode.value === 'tablet') return 768;
   return containerWidth.value || 1200;
 });
 
-const scaleRatio = computed(() => {
+const scaleRatio = computed((): number => {
   if (viewportMode.value === 'desktop') return 1;
   const avail = (containerWidth.value || 1200) - 16;
   if (avail <= 0) return 1;
@@ -644,8 +468,6 @@ async function onCropConfirm(croppedDataUrl: string): Promise<void> {
       activeImageCallback(uploadedUrl);
       markDirty();
     } catch (err: unknown) {
-      // Never fall back to embedding the base64 image in page content: it bloats every
-      // save and the public site. Ask the admin to retry instead.
       console.error('Failed to upload image:', err);
       Notify.create({
         type: 'negative',
@@ -975,20 +797,22 @@ function toggleInlineBold(): void {
   if (!activeInlineEl.value) return;
   saveHistorySnapshot();
   inlineElStyle.isBold = !inlineElStyle.isBold;
-  activeInlineEl.value.style.fontWeight = inlineElStyle.isBold ? '700' : '400';
   const k = getActiveInlineKey();
   if (k) setStyleOverride(k, { isBold: inlineElStyle.isBold });
-  syncInlineElStyle(activeInlineEl.value);
+  void nextTick(() => {
+    if (activeInlineEl.value) syncInlineElStyle(activeInlineEl.value);
+  });
 }
 
 function toggleInlineItalic(): void {
   if (!activeInlineEl.value) return;
   saveHistorySnapshot();
   inlineElStyle.isItalic = !inlineElStyle.isItalic;
-  activeInlineEl.value.style.fontStyle = inlineElStyle.isItalic ? 'italic' : 'normal';
   const k = getActiveInlineKey();
   if (k) setStyleOverride(k, { isItalic: inlineElStyle.isItalic });
-  syncInlineElStyle(activeInlineEl.value);
+  void nextTick(() => {
+    if (activeInlineEl.value) syncInlineElStyle(activeInlineEl.value);
+  });
 }
 
 function stepInlineFontSize(delta: number): void {
@@ -996,12 +820,10 @@ function stepInlineFontSize(delta: number): void {
   saveHistorySnapshot();
   const current = inlineElStyle.fontSizePx || 16;
   const newSize = Math.min(120, Math.max(8, current + delta));
-  activeInlineEl.value.style.fontSize = `${newSize}px`;
-  activeInlineEl.value.style.setProperty('--admin-inline-active-font-size', `${newSize}px`);
   inlineElStyle.fontSizePx = newSize;
   const k = getActiveInlineKey();
   if (k) setStyleOverride(k, { fontSizePx: newSize });
-  updateInlineOverlayPos();
+  void nextTick(updateInlineOverlayPos);
 }
 
 function onInlineFontSizeInput(e: Event): void {
@@ -1010,12 +832,10 @@ function onInlineFontSizeInput(e: Event): void {
   if (!isNaN(val) && activeInlineEl.value) {
     saveHistorySnapshot();
     const clamped = Math.min(120, Math.max(8, val));
-    activeInlineEl.value.style.fontSize = `${clamped}px`;
-    activeInlineEl.value.style.setProperty('--admin-inline-active-font-size', `${clamped}px`);
     inlineElStyle.fontSizePx = clamped;
     const k = getActiveInlineKey();
     if (k) setStyleOverride(k, { fontSizePx: clamped });
-    updateInlineOverlayPos();
+    void nextTick(updateInlineOverlayPos);
   }
 }
 
@@ -1023,11 +843,10 @@ function onInlineColorInput(e: Event): void {
   const target = e.target as HTMLInputElement;
   if (target.value && activeInlineEl.value) {
     saveHistorySnapshot();
-    activeInlineEl.value.style.color = target.value;
-    activeInlineEl.value.style.setProperty('--admin-inline-active-color', target.value);
     inlineElStyle.textColor = target.value;
     const k = getActiveInlineKey();
     if (k) setStyleOverride(k, { textColor: target.value });
+    activeInlineEl.value.style.setProperty('--admin-inline-active-color', target.value);
   }
 }
 
@@ -1049,35 +868,45 @@ const activeImageSize = computed(() => {
   return null;
 });
 
-function triggerImageForActiveInline(): void {
-  const el = activeInlineEl.value;
-  if (!el) return;
-
-  const targetEl = el.getAttribute('data-image-key')
-    ? el
-    : el.closest<HTMLElement>('[data-image-key]') || el;
-
-  const key = targetEl.getAttribute('data-image-key');
-
-  triggerImageUpload((url) => {
-    const savedTargetW = targetEl.style.width;
-    const savedTargetH = targetEl.style.height;
-    const img =
-      targetEl.querySelector('img') || (targetEl instanceof HTMLImageElement ? targetEl : null);
-    const savedImgW = img?.style.width;
-    const savedImgH = img?.style.height;
-
-    if (img) img.src = url;
-
-    if (key === 'header.logo') {
+function applyUploadedImageByKey(key: string | null, targetEl: HTMLElement, url: string): void {
+  switch (key) {
+    case 'header.logo':
       headerData.logo = url;
-    } else if (key === 'hero.image') {
+      return;
+    case 'hero.image':
       heroData.image = url;
-    } else if (key === 'gallery.certificateImage') {
-      galleryData.certificateImage = url;
-    } else if (key === 'aboutPage.image') {
+      return;
+    case 'courseMatcher.photo':
+      courseMatcherData.photo = url;
+      return;
+    case 'learningMethod.photo':
+      learningMethodData.photo = url;
+      return;
+    case 'studentProjects.feature':
+      studentProjectsData.feature.image = url;
+      return;
+    case 'studentProjects.stack1':
+      studentProjectsData.stack1.image = url;
+      return;
+    case 'studentProjects.stack2':
+      studentProjectsData.stack2.image = url;
+      return;
+    case 'parentProof.photo1':
+      parentProofData.photo1 = url;
+      return;
+    case 'parentProof.photo2':
+      parentProofData.photo2 = url;
+      return;
+    case 'parentProof.photo3':
+      parentProofData.photo3 = url;
+      return;
+    case 'discoveryClass.photo':
+      discoveryClassData.photo = url;
+      return;
+    case 'aboutPage.image':
       aboutPageData.image = url;
-    } else if (key === 'activityFormats.item') {
+      return;
+    case 'activityFormats.item': {
       const idxAttr = targetEl.getAttribute('data-image-index');
       if (idxAttr !== null) {
         const idx = parseInt(idxAttr, 10);
@@ -1085,17 +914,9 @@ function triggerImageForActiveInline(): void {
           activityFormatsData.items[idx].image = url;
         }
       }
-    } else if (key === 'activityGallery.photo') {
-      const gIdxAttr = targetEl.getAttribute('data-group-index');
-      const pIdxAttr = targetEl.getAttribute('data-photo-index');
-      if (gIdxAttr !== null && pIdxAttr !== null) {
-        const gIdx = parseInt(gIdxAttr, 10);
-        const pIdx = parseInt(pIdxAttr, 10);
-        if (activityGalleryData.groups[gIdx]?.photos[pIdx]) {
-          activityGalleryData.groups[gIdx].photos[pIdx].src = url;
-        }
-      }
-    } else if (key === 'promotionsPage.item') {
+      return;
+    }
+    case 'promotionsPage.item': {
       const pIdxAttr = targetEl.getAttribute('data-promo-index');
       if (pIdxAttr !== null) {
         const pIdx = parseInt(pIdxAttr, 10);
@@ -1103,7 +924,9 @@ function triggerImageForActiveInline(): void {
           promotionsPageData.items[pIdx].image = url;
         }
       }
-    } else if (key === 'coursesPage.item') {
+      return;
+    }
+    case 'coursesPage.item': {
       const cIdxAttr = targetEl.getAttribute('data-course-index');
       if (cIdxAttr !== null) {
         const cIdx = parseInt(cIdxAttr, 10);
@@ -1111,143 +934,54 @@ function triggerImageForActiveInline(): void {
           coursesPageData.items[cIdx].image = url;
         }
       }
-    } else if (key === 'customBlock') {
+      return;
+    }
+    case 'customBlock': {
       const bId = targetEl.getAttribute('data-block-id');
       if (bId) {
         const cb = getCustomBlock(bId);
         if (cb) cb.image = url;
       }
+      return;
     }
+    default:
+      return;
+  }
+}
 
+function triggerImageForActiveInline(): void {
+  const el = activeInlineEl.value;
+  if (!el) return;
+
+  const targetEl = el.getAttribute('data-image-key')
+    ? el
+    : el.closest<HTMLElement>('[data-image-key]') || el;
+  const key = targetEl.getAttribute('data-image-key');
+
+  triggerImageUpload((url) => {
+    applyUploadedImageByKey(key, targetEl, url);
     void nextTick(() => {
-      if (savedTargetW) targetEl.style.width = savedTargetW;
-      if (savedTargetH) targetEl.style.height = savedTargetH;
-      if (img) {
-        if (savedImgW) img.style.width = savedImgW;
-        if (savedImgH) img.style.height = savedImgH;
-      }
-      setTimeout(() => {
-        if (savedTargetW) targetEl.style.width = savedTargetW;
-        if (savedTargetH) targetEl.style.height = savedTargetH;
-        if (img) {
-          if (savedImgW) img.style.width = savedImgW;
-          if (savedImgH) img.style.height = savedImgH;
-        }
-        updateInlineOverlayPos();
-      }, 30);
+      updateInlineOverlayPos();
     });
   }, key || undefined);
 }
 
-function triggerIconForActiveInline(): void {
-  openIconPicker((iconName) => {
-    if (activeInlineEl.value) {
-      const qIcon =
-        activeInlineEl.value.querySelector<HTMLElement>('.q-icon') || activeInlineEl.value;
-      if (qIcon) {
-        qIcon.setAttribute('name', iconName);
-      }
-    }
-  });
-}
-
-interface InlineElBackup {
-  transform: string;
-  width: string;
-  height: string;
-  fontSize: string;
-  color: string;
-  fontWeight: string;
-  fontStyle: string;
-  display: string;
-  src?: string | undefined;
-  iconName?: string | null | undefined;
-  text?: string | undefined;
-}
-
-let inlineBackup: InlineElBackup | null = null;
-
-function createInlineBackup(el: HTMLElement): InlineElBackup {
-  const img =
-    el.querySelector<HTMLImageElement>('img') || (el instanceof HTMLImageElement ? el : null);
-  const qIcon =
-    el.querySelector<HTMLElement>('.q-icon') || (el.classList.contains('q-icon') ? el : null);
-  return {
-    transform: el.style.transform,
-    width: el.style.width,
-    height: el.style.height,
-    fontSize: el.style.fontSize,
-    color: el.style.color,
-    fontWeight: el.style.fontWeight,
-    fontStyle: el.style.fontStyle,
-    display: el.style.display,
-    src: img?.src,
-    iconName: qIcon?.getAttribute('name'),
-    text: el.isContentEditable ? el.innerText : undefined,
-  };
-}
-
-function cancelActiveInline(): void {
-  if (activeInlineEl.value && inlineBackup) {
-    const el = activeInlineEl.value;
-    el.style.transform = inlineBackup.transform;
-    el.style.width = inlineBackup.width;
-    el.style.height = inlineBackup.height;
-    el.style.fontSize = inlineBackup.fontSize;
-    el.style.color = inlineBackup.color;
-    el.style.fontWeight = inlineBackup.fontWeight;
-    el.style.fontStyle = inlineBackup.fontStyle;
-    el.style.display = inlineBackup.display;
-
-    if (inlineBackup.fontSize) {
-      el.style.setProperty('--admin-inline-active-font-size', inlineBackup.fontSize);
-    } else {
-      el.style.removeProperty('--admin-inline-active-font-size');
-    }
-
-    if (inlineBackup.color) {
-      el.style.setProperty('--admin-inline-active-color', inlineBackup.color);
-    } else {
-      el.style.removeProperty('--admin-inline-active-color');
-    }
-
-    if (inlineBackup.src) {
-      const img =
-        el.querySelector<HTMLImageElement>('img') || (el instanceof HTMLImageElement ? el : null);
-      if (img) img.src = inlineBackup.src;
-    }
-
-    if (inlineBackup.iconName !== undefined) {
-      const qIcon =
-        el.querySelector<HTMLElement>('.q-icon') || (el.classList.contains('q-icon') ? el : null);
-      if (qIcon && inlineBackup.iconName) qIcon.setAttribute('name', inlineBackup.iconName);
-    }
-
-    if (inlineBackup.text !== undefined && el.isContentEditable) {
-      el.innerText = inlineBackup.text;
-    }
+function confirmActiveInline(): void {
+  if (activeInlineEl.value?.isContentEditable) {
+    activeInlineEl.value.blur();
   }
   activeInlineEl.value?.classList.remove('admin-inline-editable--active');
   activeInlineEl.value = null;
-  inlineBackup = null;
-}
-
-function confirmActiveInline(): void {
-  activeInlineEl.value?.classList.remove('admin-inline-editable--active');
-  activeInlineEl.value = null;
-  inlineBackup = null;
 }
 
 function deleteActiveInline(): void {
   if (activeInlineEl.value) {
     saveHistorySnapshot();
-    activeInlineEl.value.style.display = 'none';
     const k = getActiveInlineKey();
     if (k) setStyleOverride(k, { display: 'none' });
   }
   activeInlineEl.value?.classList.remove('admin-inline-editable--active');
   activeInlineEl.value = null;
-  inlineBackup = null;
 }
 
 function handleGlobalPointerDown(e: PointerEvent): void {
@@ -1261,7 +995,7 @@ function handleGlobalPointerDown(e: PointerEvent): void {
   if (inlineTarget) {
     if (inlineTarget !== activeInlineEl.value) {
       if (activeInlineEl.value) {
-        cancelActiveInline();
+        confirmActiveInline();
       }
       saveHistorySnapshot();
     }
@@ -1270,7 +1004,6 @@ function handleGlobalPointerDown(e: PointerEvent): void {
       syncInlineElStyle(inlineTarget);
     }
     activeInlineEl.value = inlineTarget;
-    inlineBackup = createInlineBackup(inlineTarget);
 
     if (inlineTarget.classList.contains('admin-image-hover-trigger')) {
       inlineElType.value = 'image';
@@ -1285,115 +1018,35 @@ function handleGlobalPointerDown(e: PointerEvent): void {
       startInlineDrag(e);
     }
   } else if (!target.closest('.admin-active-inline-overlay, .admin-text-toolbar')) {
-    cancelActiveInline();
+    confirmActiveInline();
   }
 }
 
-const inlineEditableSelector =
-  '.admin-inline-editable, .admin-image-hover-trigger, .admin-icon-clickable';
-
-function clearInlineDomOverrides(): void {
-  activeInlineEl.value = null;
-  document.querySelectorAll<HTMLElement>(inlineEditableSelector).forEach((el) => {
-    el.style.display = '';
-    el.style.transform = '';
-    el.style.width = '';
-    el.style.height = '';
-    el.style.fontSize = '';
-    el.style.color = '';
-    el.style.fontWeight = '';
-    el.style.fontStyle = '';
-    el.style.removeProperty('--admin-inline-active-color');
-    el.style.removeProperty('--admin-inline-active-font-size');
-  });
-}
-
-function applyInlineDomStates(states: InlineDomState[]): void {
-  activeInlineEl.value = null;
-  const elements = getInlineEditableElements();
-
-  // Index elements by their section so saved states land on the same element even after
-  // sections were added, hidden or reordered.
-  const bySection = new Map<string, HTMLElement[]>();
-  elements.forEach((el) => {
-    el.style.display = '';
-    el.style.transform = '';
-    el.style.width = '';
-    el.style.height = '';
-    el.style.fontSize = '';
-    el.style.color = '';
-    el.style.fontWeight = '';
-    el.style.fontStyle = '';
-    el.style.removeProperty('--admin-inline-active-color');
-    el.style.removeProperty('--admin-inline-active-font-size');
-    const sectionId = getInlineSectionId(el);
-    const list = bySection.get(sectionId) || [];
-    list.push(el);
-    bySection.set(sectionId, list);
-  });
-
-  states.forEach((state) => {
-    const el =
-      state.sectionId !== undefined && state.localIndex !== undefined
-        ? bySection.get(state.sectionId)?.[state.localIndex]
-        : elements[state.index];
-    if (!el) return;
-
-    if (typeof state.text === 'string' && el.isContentEditable) {
-      el.innerText = state.text;
-    }
-
-    if (state.imageSrc) {
-      const img = el.querySelector<HTMLImageElement>('img') || (el as HTMLImageElement);
-      if (img instanceof HTMLImageElement) img.src = state.imageSrc;
-    }
-
-    if (state.iconName) {
-      const qIcon = el.querySelector<HTMLElement>('.q-icon') || el;
-      qIcon.setAttribute('name', state.iconName);
-    }
-
-    el.style.display = state.display;
-    el.style.transform = state.transform;
-    el.style.width = state.width;
-    el.style.height = state.height;
-    el.style.fontSize = state.fontSize;
-    el.style.color = state.color;
-    el.style.fontWeight = state.fontWeight;
-    el.style.fontStyle = state.fontStyle;
-
-    if (state.color) el.style.setProperty('--admin-inline-active-color', state.color);
-    if (state.fontSize) el.style.setProperty('--admin-inline-active-font-size', state.fontSize);
-  });
-}
-
-function handleEditorReset(): void {
-  clearInlineDomOverrides();
-  const defaultSrcs = getDefaultImageSrcs();
-  document.querySelectorAll<HTMLElement>('[data-image-key]').forEach((el) => {
-    const key = el.getAttribute('data-image-key');
-    if (key && defaultSrcs[key]) {
-      const img =
-        el.querySelector<HTMLImageElement>('img') || (el instanceof HTMLImageElement ? el : null);
-      if (img) img.src = defaultSrcs[key];
-    }
-  });
-}
-
-function handleEditorRestored(event: Event): void {
-  const detail = (event as CustomEvent<{ inlineDomStates?: InlineDomState[] }>).detail;
-  if (detail?.inlineDomStates) {
-    applyInlineDomStates(detail.inlineDomStates);
-  } else {
-    clearInlineDomOverrides();
+function handleEscapeKey(e: KeyboardEvent): void {
+  if (e.key === 'Escape' && activeInlineEl.value) {
+    confirmActiveInline();
   }
 }
+
+watch(
+  activeSectionId,
+  async (newSectionId) => {
+    if (!newSectionId || !previewScrollRoot.value) return;
+    await nextTick();
+    const target = previewScrollRoot.value.querySelector<HTMLElement>(
+      `#preview-section-${newSectionId}`,
+    );
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  },
+  { immediate: true },
+);
 
 onMounted(() => {
   window.addEventListener('pointerdown', handleGlobalPointerDown);
+  window.addEventListener('keydown', handleEscapeKey);
   window.addEventListener('scroll', updateInlineOverlayPos, true);
-  window.addEventListener('editor-state-reset', handleEditorReset);
-  window.addEventListener('editor-state-restored', handleEditorRestored);
 
   if (previewContainerRef.value && typeof ResizeObserver !== 'undefined') {
     resizeObserver = new ResizeObserver(() => {
@@ -1407,26 +1060,10 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('pointerdown', handleGlobalPointerDown);
+  window.removeEventListener('keydown', handleEscapeKey);
   window.removeEventListener('scroll', updateInlineOverlayPos, true);
-  window.removeEventListener('editor-state-reset', handleEditorReset);
-  window.removeEventListener('editor-state-restored', handleEditorRestored);
+  resizeObserver?.disconnect();
+  resizeObserver = null;
+  releaseCropImage();
 });
-
-watch(
-  activeSectionId,
-  async (newSectionId) => {
-    if (!newSectionId || !previewScrollRoot.value) return;
-    await nextTick();
-    setTimeout(() => {
-      if (!previewScrollRoot.value) return;
-      const target = previewScrollRoot.value.querySelector<HTMLElement>(
-        `#preview-section-${newSectionId}`,
-      );
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 60);
-  },
-  { immediate: true },
-);
 </script>

@@ -354,7 +354,7 @@ function onConfirm(): void {
 
   const baseWidth = props.recommendedWidth;
   const baseHeight = props.recommendedHeight;
-  const exportScale = Math.min(Math.max(2, img.width / srcWidth), 2400 / baseWidth);
+  const exportScale = Math.min(Math.max(2, img.width / srcWidth), 1600 / baseWidth);
 
   const exportW = Math.round(baseWidth * exportScale);
   const exportH = Math.round(baseHeight * exportScale);
@@ -371,7 +371,11 @@ function onConfirm(): void {
     ctx.drawImage(img, srcX, srcY, srcWidth, srcHeight, 0, 0, exportW, exportH);
   }
 
-  const croppedDataUrl = offscreen.toDataURL('image/png', 0.95);
+  const preferPng = props.blockLabel.includes('โลโก้');
+  const webpDataUrl = preferPng ? '' : offscreen.toDataURL('image/webp', 0.86);
+  const croppedDataUrl = webpDataUrl.startsWith('data:image/webp')
+    ? webpDataUrl
+    : offscreen.toDataURL('image/png', 0.92);
   emit('confirm', croppedDataUrl);
   isOpen.value = false;
 }

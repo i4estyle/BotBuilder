@@ -9,9 +9,16 @@ export interface HeaderState {
   };
 }
 
+export interface HeroHighlightItem {
+  title: string;
+  text: string;
+}
+
 export interface HeroState {
+  kicker: string;
   image: string;
   imageAlt: string;
+  imageCaption: string;
   titleHighlight: string;
   titleRest: string;
   paragraph: string;
@@ -20,6 +27,7 @@ export interface HeroState {
   ctaLabel: string;
   ctaBangsaen: string;
   ctaSriracha: string;
+  highlights: HeroHighlightItem[];
 }
 
 export interface BenefitItem {
@@ -40,8 +48,112 @@ export interface ActivityFormatItem {
 }
 
 export interface ActivityFormatsState {
+  kicker: string;
   heading: string;
+  intro: string;
   items: ActivityFormatItem[];
+}
+
+export interface CourseMatcherOptionItem {
+  id: 'little' | 'young' | 'challenge' | 'future';
+  age: string;
+  tag: string;
+  title: string;
+  description: string;
+  skills: string[];
+  path: string;
+}
+
+export interface CourseMatcherState {
+  photo: string;
+  photoAlt: string;
+  kicker: string;
+  heading: string;
+  lead: string;
+  ctaLabel: string;
+  options: CourseMatcherOptionItem[];
+}
+
+export interface LearningMethodStepItem {
+  number: string;
+  title: string;
+  description: string;
+}
+
+export interface LearningMethodState {
+  kicker: string;
+  heading: string;
+  lead: string;
+  photo: string;
+  photoAlt: string;
+  steps: LearningMethodStepItem[];
+}
+
+export interface StudentProjectFeatureItem {
+  image: string;
+  imageAlt: string;
+  tag: string;
+  title: string;
+  description: string;
+}
+
+export interface StudentProjectStackItem {
+  image: string;
+  imageAlt: string;
+  tag: string;
+  title: string;
+}
+
+export interface StudentProjectsState {
+  kicker: string;
+  heading: string;
+  lead: string;
+  feature: StudentProjectFeatureItem;
+  stack1: StudentProjectStackItem;
+  stack2: StudentProjectStackItem;
+}
+
+export interface ParentProofItem {
+  number: string;
+  title: string;
+  description: string;
+}
+
+export interface ParentProofState {
+  photo1: string;
+  photo1Alt: string;
+  photo2: string;
+  photo2Alt: string;
+  photo3: string;
+  photo3Alt: string;
+  kicker: string;
+  heading: string;
+  lead: string;
+  items: ParentProofItem[];
+}
+
+export interface DiscoveryClassState {
+  photo: string;
+  photoAlt: string;
+  photoTag: string;
+  photoCaption: string;
+  kicker: string;
+  heading: string;
+  lead: string;
+  ctaLabel: string;
+  helperText: string;
+}
+
+export interface FaqItemState {
+  question: string;
+  answer: string;
+}
+
+export interface FaqState {
+  kicker: string;
+  heading: string;
+  lead: string;
+  items: FaqItemState[];
 }
 
 export interface GalleryState {
@@ -112,10 +224,14 @@ export interface FooterState {
   brandText: string;
   quickLinks: string;
   courses: string;
+  bangsaenLabel: string;
+  srirachaLabel: string;
   aboutUs: string;
   resources: string;
   support: string;
   promotion: string;
+  lineLabel: string;
+  privacyLabel: string;
   copyright: string;
 }
 
@@ -164,6 +280,10 @@ export interface ResourceItemState {
   icon: string;
   title: string;
   text: string;
+  slug?: string;
+  path?: string;
+  category?: string;
+  readingMinutes?: number;
 }
 
 export interface ResourcesPageState {
@@ -250,23 +370,6 @@ export interface ThemeSettings {
   fontFamily: string;
 }
 
-export interface InlineDomState {
-  index: number;
-  sectionId?: string;
-  localIndex?: number;
-  text?: string | undefined;
-  imageSrc?: string | undefined;
-  iconName?: string | null;
-  display: string;
-  transform: string;
-  width: string;
-  height: string;
-  fontSize: string;
-  color: string;
-  fontWeight: string;
-  fontStyle: string;
-}
-
 export interface ImageSizeSpec {
   width: number;
   height: number;
@@ -290,13 +393,19 @@ export interface PageSectionItem {
 export interface PageDataResponse {
   pageName: string;
   locale: string;
+  version?: number;
   sections: Record<string, Record<string, unknown>>;
   navSections: SectionNavItem[];
   themeSettings: ThemeSettings;
   customBlocks: CustomBlockItem[];
   sectionBlocks?: SectionBlockItem[];
-  inlineDomStates?: InlineDomState[];
   styleOverrides?: Record<string, unknown>;
+}
+
+export interface PageVersionResponse {
+  pageName: string;
+  locale: string;
+  version: number;
 }
 
 export interface BulkSavePayload {
@@ -307,6 +416,5 @@ export interface BulkSavePayload {
   themeSettings?: ThemeSettings;
   customBlocks?: CustomBlockItem[];
   sectionBlocks?: SectionBlockItem[];
-  inlineDomStates?: InlineDomState[];
   styleOverrides?: Record<string, unknown>;
 }

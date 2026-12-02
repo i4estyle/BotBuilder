@@ -1,6 +1,31 @@
 <template>
-  <header class="site-header" :class="{ 'site-header--scrolled': isScrolled }">
+  <header
+    :id="editable ? 'preview-section-header' : undefined"
+    class="site-header"
+    :class="{
+      'site-header--scrolled': !editable && isScrolled,
+      'admin-preview-section': editable,
+      'admin-preview-section--active': editable && isActive,
+    }"
+    @click="editable && $emit('select', 'header')"
+  >
+    <a
+      v-if="editable"
+      href="javascript:void(0)"
+      class="site-header__brand admin-image-hover-trigger"
+      data-image-key="header.logo"
+      data-style-key="header.logo"
+      :style="getStyleOverride('header.logo')"
+      @click.prevent
+    >
+      <img
+        :src="resolveAssetUrl(headerData.logo)"
+        alt="BotBuilder Thailand"
+        class="site-header__logo"
+      />
+    </a>
     <RouterLink
+      v-else
       to="/"
       class="site-header__brand"
       aria-label="BotBuilder home"
@@ -13,29 +38,39 @@
         class="site-header__logo"
       />
     </RouterLink>
+
     <nav class="site-header__nav" aria-label="Main navigation">
-      <RouterLink to="/" :style="getStyleOverride('header.nav.home')">{{
-        headerData.nav?.home || 'หน้าหลัก'
-      }}</RouterLink>
-      <RouterLink to="/promotions" :style="getStyleOverride('header.nav.promotions')">{{
-        headerData.nav?.promotions || 'โปรโมชั่น'
-      }}</RouterLink>
-      <RouterLink to="/courses" :style="getStyleOverride('header.nav.courses')">{{
-        headerData.nav?.courses || 'คอร์สเรียน'
-      }}</RouterLink>
-      <RouterLink to="/resources" :style="getStyleOverride('header.nav.resources')">{{
-        headerData.nav?.resources || 'คลังความรู้'
-      }}</RouterLink>
-      <RouterLink to="/about-us" :style="getStyleOverride('header.nav.about')">{{
-        headerData.nav?.about || 'เกี่ยวกับเรา'
-      }}</RouterLink>
+      <template v-if="editable">
+        <a
+          v-for="link in navItems"
+          :key="link.key"
+          href="javascript:void(0)"
+          :data-style-key="`header.nav.${link.key}`"
+          contenteditable="true"
+          class="admin-inline-editable"
+          :style="getStyleOverride(`header.nav.${link.key}`)"
+          @click.prevent
+          @blur="(e) => onTextChange(e, (val) => (headerData.nav[link.key] = val))"
+          >{{ headerData.nav?.[link.key] || link.fallback }}</a
+        >
+      </template>
+      <template v-else>
+        <RouterLink
+          v-for="link in navItems"
+          :key="link.key"
+          :to="link.to"
+          :style="getStyleOverride(`header.nav.${link.key}`)"
+          >{{ headerData.nav?.[link.key] || link.fallback }}</RouterLink
+        >
+      </template>
     </nav>
+
     <div class="site-header__lang" role="group" aria-label="Language switch">
       <button
         type="button"
         class="site-header__lang-btn"
         :class="{ 'site-header__lang-btn--active': editorLocale === 'th-TH' }"
-        @click="setEditorLocale('th-TH')"
+        @click="!editable && setEditorLocale('th-TH')"
       >
         TH
       </button>
@@ -44,43 +79,41 @@
         type="button"
         class="site-header__lang-btn"
         :class="{ 'site-header__lang-btn--active': editorLocale === 'en-US' }"
-        @click="setEditorLocale('en-US')"
+        @click="!editable && setEditorLocale('en-US')"
       >
         EN
       </button>
     </div>
+
     <q-btn
       flat
       round
       dense
-      :icon="isMobileMenuOpen ? 'close' : 'menu'"
+      :icon="!editable && isMobileMenuOpen ? 'close' : 'menu'"
       class="site-header__menu"
-      :aria-label="isMobileMenuOpen ? 'Close menu' : 'Open menu'"
-      @click="isMobileMenuOpen = !isMobileMenuOpen"
+      :aria-label="!editable && isMobileMenuOpen ? 'Close menu' : 'Open menu'"
+      @click="!editable && (isMobileMenuOpen = !isMobileMenuOpen)"
     />
     <AdminSectionBlockLayer section-id="header" />
 
-    <transition enter-active-class="animated fadeIn" leave-active-class="animated fadeOut">
+    <transition
+      v-if="!editable"
+      enter-active-class="animated fadeIn"
+      leave-active-class="animated fadeOut"
+    >
       <aside
         v-if="isMobileMenuOpen"
         class="site-header__mobile-drawer"
         aria-label="Mobile navigation"
       >
         <nav class="site-header__mobile-nav">
-          <RouterLink to="/" @click="isMobileMenuOpen = false">
-            {{ headerData.nav?.home || 'หน้าหลัก' }}
-          </RouterLink>
-          <RouterLink to="/promotions" @click="isMobileMenuOpen = false">
-            {{ headerData.nav?.promotions || 'โปรโมชั่น' }}
-          </RouterLink>
-          <RouterLink to="/courses" @click="isMobileMenuOpen = false">
-            {{ headerData.nav?.courses || 'คอร์สเรียน' }}
-          </RouterLink>
-          <RouterLink to="/resources" @click="isMobileMenuOpen = false">
-            {{ headerData.nav?.resources || 'คลังความรู้' }}
-          </RouterLink>
-          <RouterLink to="/about-us" @click="isMobileMenuOpen = false">
-            {{ headerData.nav?.about || 'เกี่ยวกับเรา' }}
+          <RouterLink
+            v-for="link in navItems"
+            :key="link.key"
+            :to="link.to"
+            @click="isMobileMenuOpen = false"
+          >
+            {{ headerData.nav?.[link.key] || link.fallback }}
           </RouterLink>
         </nav>
         <div class="site-header__mobile-footer">
@@ -107,7 +140,7 @@
             unelevated
             color="primary"
             to="/courses"
-            label="ดูคอร์สเรียน"
+            :label="editorLocale === 'en-US' ? 'View Courses' : 'ดูคอร์สเรียน'"
             no-caps
             rounded
             @click="isMobileMenuOpen = false"
@@ -123,13 +156,34 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import { useQuasar } from 'quasar';
 import AdminSectionBlockLayer from '@/components/admin/sections/common/admin-section-block-layer.vue';
-import { useWebsiteEditor } from '@/composables/use-website-editor';
+import { useWebsiteEditor, type HeaderState } from '@/composables/use-website-editor';
+import { onTextChange } from '@/utils/admin-helpers';
 import { resolveAssetUrl } from '@/utils/asset-helper';
+
+const props = withDefaults(
+  defineProps<{
+    editable?: boolean;
+    isActive?: boolean;
+  }>(),
+  { editable: false, isActive: false },
+);
+
+defineEmits<{
+  (e: 'select', id: string): void;
+}>();
 
 const $q = useQuasar();
 const route = useRoute();
 const isMobileMenuOpen = ref(false);
 const isScrolled = ref(false);
+
+const navItems: Array<{ key: keyof HeaderState['nav']; to: string; fallback: string }> = [
+  { key: 'home', to: '/', fallback: 'หน้าหลัก' },
+  { key: 'promotions', to: '/promotions', fallback: 'โปรโมชั่น' },
+  { key: 'courses', to: '/courses', fallback: 'คอร์สเรียน' },
+  { key: 'resources', to: '/resources', fallback: 'คลังความรู้' },
+  { key: 'about', to: '/about-us', fallback: 'เกี่ยวกับเรา' },
+];
 
 const { header: headerData, editorLocale, setEditorLocale, getStyleOverride } = useWebsiteEditor();
 
@@ -138,12 +192,16 @@ function handleScroll(): void {
 }
 
 onMounted(() => {
-  window.addEventListener('scroll', handleScroll, { passive: true });
-  handleScroll();
+  if (!props.editable) {
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+  }
 });
 
 onBeforeUnmount(() => {
-  window.removeEventListener('scroll', handleScroll);
+  if (!props.editable) {
+    window.removeEventListener('scroll', handleScroll);
+  }
 });
 
 watch(

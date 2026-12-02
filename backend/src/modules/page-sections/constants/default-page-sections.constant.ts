@@ -184,6 +184,7 @@ export const DEFAULT_PAGE_NAV_SECTIONS: Record<
 export const DEFAULT_THEME_SETTINGS: Record<string, unknown> = {
   primaryColor: '#c00000',
   accentColor: '#1c871e',
+  fontFamily: 'Noto Sans Thai, sans-serif',
 };
 
 export const DEFAULT_SECTIONS_TH: Record<
@@ -202,8 +203,11 @@ export const DEFAULT_SECTIONS_TH: Record<
       },
     },
     hero: {
-      image: '/src/assets/landing/intro.png',
+      kicker:
+        'สถาบันต่อหุ่นยนต์และโรงเรียนสอนเขียนโค้ดสำหรับเด็ก • บางแสน & ศรีราชา',
+      image: '/src/assets/landing/intro.webp',
       imageAlt: 'เด็ก ๆ กำลังทดลองเรียนรู้หุ่นยนต์ที่ BotBuilder',
+      imageCaption: 'พื้นที่ให้เด็กได้สร้าง ทดลอง และแก้ปัญหาด้วยตัวเอง',
       titleHighlight: 'คิดเอง',
       titleRest: 'สร้างเอง\nเขียนเอง\nอธิบายได้',
       paragraph:
@@ -219,94 +223,200 @@ export const DEFAULT_SECTIONS_TH: Record<
       ctaLabel: 'จองรอบทดลองเรียนฟรี',
       ctaBangsaen: 'สาขาบางแสน',
       ctaSriracha: 'สาขาศรีราชา',
-    },
-    benefits: {
-      heading: 'ทำไมต้องเรียนกับเรา?',
-      items: [
+      highlights: [
         {
-          icon: 'pan_tool',
-          title: 'HANDS-ON LEARNING',
-          text: 'เน้นการลงมือทำจริงมากกว่าแค่ทฤษฎี เด็ก ๆ จะได้สร้างหุ่นยนต์และโปรแกรมด้วยตัวเองตั้งแต่ชั่วโมงแรก',
+          title: 'Hands-on Learning',
+          text: 'สร้าง ทดลอง และเรียนรู้จากของจริง',
         },
         {
-          icon: 'school',
-          title: 'CERTIFIED MENTORS',
-          text: 'สอนโดยผู้เชี่ยวชาญด้านหุ่นยนต์และการศึกษา STEM ที่ได้รับการรับรอง มีประสบการณ์ตรงกับเด็ก',
+          title: 'Age 3–16',
+          text: 'เส้นทางการเรียนรู้ตามวัยและทักษะ',
         },
         {
-          icon: 'rocket_launch',
-          title: 'FUTURE SKILLS',
-          text: 'เตรียมความพร้อมสู่ศตวรรษที่ 21 ด้วยทักษะการคิดเชิงวิพากษ์ และการแก้ไขปัญหาที่ซับซ้อน',
+          title: 'Build + Code',
+          text: 'เชื่อมการสร้าง กลไก และการเขียนโปรแกรม',
+        },
+        {
+          title: 'Think + Explain',
+          text: 'ฝึกคิด แก้ปัญหา และอธิบายสิ่งที่ทำ',
         },
       ],
     },
     activityFormats: {
+      kicker: 'WHAT LEARNING REALLY LOOKS LIKE',
       heading: 'ให้ภาพจริงเล่าแทนคำว่า “เรียนสนุกและสร้างสรรค์”',
+      intro:
+        'เด็กไม่ได้ถูกวางให้นั่งดูครูสาธิต แต่ได้ลงมือกับโมเดล สนาม ภารกิจ และโปรแกรมของตัวเอง ครูทำหน้าที่ช่วยตั้งคำถามและช่วยให้เด็กคิดต่อ',
       items: [
         {
-          image: '/src/assets/landing/playlearn.png',
+          image: '/src/assets/landing/playlearn.webp',
           title: 'Mission-based learning',
           description: 'มีโจทย์ให้ลงมือและเห็นผลจริง',
         },
         {
-          image: '/src/assets/landing/roboticcamp.png',
+          image: '/src/assets/landing/roboticcamp.webp',
           title: 'Teacher as coach',
           description: 'ครูช่วยให้เด็กคิด ไม่ใช่บอกทุกคำตอบ',
         },
         {
-          image: '/src/assets/landing/precompete.png',
+          image: '/src/assets/landing/precompete.webp',
           title: 'Hands-on',
           description: 'เด็กต้องจับ สร้าง ปรับ และทดลองด้วยตัวเอง',
         },
       ],
     },
-    gallery: {
-      heading: 'ผลงานและประกาศนียบัตร',
-      paragraph:
-        'เด็ก ๆ ได้สร้างผลงานที่เป็นเอกลักษณ์และภาคภูมิใจ พร้อมรับประกาศนียบัตรเพื่อยืนยันการเรียนรู้ในทุกระดับ',
-      courseCertified: 'Course Certified',
-      skillBadges: 'Skill Badges',
-      imageAlt: 'ผลงานนักเรียน Bot Builder',
-      certificateImage: '/src/assets/landing/cretificate.jpg',
-    },
-    activityGallery: {
-      heading: 'รวมภาพกิจกรรมใน BotBuilder',
-      groups: [
+    courseMatcher: {
+      photo: '/src/assets/landing/inside1.webp',
+      photoAlt: 'เด็ก ๆ กำลังเรียนรู้และสร้างหุ่นยนต์',
+      kicker: 'COURSE MATCHER',
+      heading: 'ลูกควรเริ่มตรงไหน?',
+      lead: 'อายุเป็นเพียงจุดเริ่มต้น ระดับที่เหมาะจริงควรดูทั้งความสนใจ สมาธิ การสร้าง การแก้ปัญหา และประสบการณ์ Coding เดิม',
+      ctaLabel: 'ให้ครูช่วยประเมินจากการทดลองจริง',
+      options: [
         {
-          title: 'กิจกรรมภายใน',
-          photos: [
-            {
-              src: '/src/assets/landing/promotions.png',
-              alt: 'กิจกรรมโปรโมชั่นของ BotBuilder',
-            },
-            {
-              src: '/src/assets/landing/happyplaytime.png',
-              alt: 'กิจกรรม Happy Play Time',
-            },
-            {
-              src: '/src/assets/landing/precompete.png',
-              alt: 'เตรียมความพร้อมสู่การแข่งขันหุ่นยนต์',
-            },
-          ],
+          id: 'little',
+          age: '3–5 ปี',
+          tag: 'LITTLE BUILDER',
+          title: 'เริ่มคิดแบบ Coding โดยไม่ต้องรอให้อ่านคล่อง',
+          description:
+            'ฝึกสมาธิ กล้ามเนื้อมัดเล็ก ลำดับ รูปทรง ทิศทาง และความสัมพันธ์ระหว่างเหตุ–ผล ผ่านการสร้างและเล่นอย่างมีเป้าหมาย',
+          skills: ['Fine Motor', 'Sequence', 'Focus', 'Cause & Effect'],
+          path: 'Beginner → Intermediate',
         },
         {
-          title: 'กิจกรรมนอกสถานที่',
-          photos: [
-            {
-              src: '/src/assets/landing/exploringspace.png',
-              alt: 'ค่ายปิดเทอม: สำรวจอวกาศ',
-            },
-            {
-              src: '/src/assets/landing/takeaway.png',
-              alt: 'Robot Takeaway Course with Microbit',
-            },
-            {
-              src: '/src/assets/landing/takegreen.png',
-              alt: 'Robot Takeaway Course with Python',
-            },
-          ],
+          id: 'young',
+          age: '6–9 ปี',
+          tag: 'YOUNG CREATOR',
+          title: 'จากเด็กที่ชอบต่อของ สู่เด็กที่ควบคุมสิ่งที่สร้างได้',
+          description:
+            'เพิ่มความคิดสร้างสรรค์ การแก้ปัญหา และ Coding ผ่านหุ่นยนต์ที่เคลื่อนไหว ตอบสนอง และทำภารกิจได้จริง',
+          skills: ['Mechanism', 'Sensor', 'Block Coding', 'Creative Build'],
+          path: 'Intermediate → Creator',
+        },
+        {
+          id: 'challenge',
+          age: '10–12 ปี',
+          tag: 'ROBOT CHALLENGER',
+          title: 'ไม่ใช่แค่สร้างเสร็จ แต่ต้องทำให้หุ่นยนต์แก้ Mission ได้',
+          description:
+            'ฝึก Coding ที่เป็นระบบ การ Debug กลยุทธ์ภารกิจ และการนำเสนอ เพื่อรับโจทย์ที่ซับซ้อนขึ้น',
+          skills: ['Algorithm', 'Navigation', 'Automation', 'Presentation'],
+          path: 'Creator → Challenge → Competition',
+        },
+        {
+          id: 'future',
+          age: '13–16 ปี',
+          tag: 'FUTURE DEVELOPER',
+          title: 'เชื่อมหุ่นยนต์กับ Computing และ Engineering จริง',
+          description:
+            'ต่อยอดสู่ Micro:bit, Sensor, Algorithm, Control, Python และ Project Portfolio ที่ซับซ้อนขึ้น',
+          skills: ['Micro:bit', 'Sensor', 'Control', 'Python'],
+          path: 'Challenge → Micro:bit → Python / Portfolio',
         },
       ],
+    },
+    learningMethod: {
+      kicker: 'HOW BOTBUILDER TEACHES',
+      heading: 'Build. Code. Solve. Present.',
+      lead: 'เป้าหมายของหนึ่งคลาสไม่ใช่ “ต่อเสร็จ” แต่คือเด็กเข้าใจว่าทำไมมันจึงทำงาน และรู้ว่าจะทำอย่างไรเมื่อครั้งแรกยังไม่สำเร็จ',
+      photo: '/src/assets/landing/bot-builder-390.webp',
+      photoAlt: 'กระบวนการเรียนรู้ของ BotBuilder',
+      steps: [
+        {
+          number: '01',
+          title: 'Build',
+          description:
+            'เข้าใจโครงสร้าง กลไก เฟือง คาน ล้อ และการเคลื่อนไหวจากของจริง',
+        },
+        {
+          number: '02',
+          title: 'Code',
+          description:
+            'ใช้ Event, Input, Decision และ Action เพื่อควบคุมสิ่งที่ตัวเองสร้าง',
+        },
+        {
+          number: '03',
+          title: 'Solve',
+          description:
+            'Test → Fail → Fix เปลี่ยนทีละตัวแปร ทดลองซ้ำ และหาคำตอบจากผลจริง',
+        },
+        {
+          number: '04',
+          title: 'Present',
+          description:
+            'อธิบายโจทย์ วิธีทำ ปัญหาที่เจอ และสิ่งที่ปรับแก้ด้วยเหตุผลของตัวเอง',
+        },
+      ],
+    },
+    studentProjects: {
+      kicker: 'STUDENT WORK AS EVIDENCE',
+      heading: 'ผลงานไม่ใช่แค่ “ของที่ทำเสร็จ” แต่คือหลักฐานของวิธีคิด',
+      lead: 'ภาพเด็กและผลงานจริงควรเล่าโจทย์ การทดลอง และสิ่งที่เด็กแก้ไข มากกว่าการวางภาพโมเดลแบบ catalog',
+      feature: {
+        image: '/src/assets/landing/exploringspace.webp',
+        imageAlt: 'เด็กกำลังโชว์ผลงานหุ่นยนต์',
+        tag: 'STUDENT PROJECT',
+        title: 'Build something you can explain',
+        description:
+          'เด็กควรรู้ว่าชิ้นส่วนแต่ละส่วนทำอะไร และอธิบายเหตุผลของวิธีสร้างตัวเองได้',
+      },
+      stack1: {
+        image: '/src/assets/landing/playlearn.webp',
+        imageAlt: 'เด็กกำลังประกอบโมเดล',
+        tag: 'PROCESS',
+        title: 'From parts to idea',
+      },
+      stack2: {
+        image: '/src/assets/landing/roboticcamp.webp',
+        imageAlt: 'บรรยากาศสนามหุ่นยนต์',
+        tag: 'MISSION',
+        title: 'Make it work in the real field',
+      },
+    },
+    parentProof: {
+      photo1: '/src/assets/landing/inside1.webp',
+      photo1Alt: 'ครูและนักเรียนในคลาส BotBuilder',
+      photo2: '/src/assets/landing/exploringspace.webp',
+      photo2Alt: 'เด็กกับผลงานหุ่นยนต์',
+      photo3: '/src/assets/landing/roboticcamp.webp',
+      photo3Alt: 'เด็กทดลองหุ่นยนต์บนสนาม',
+      kicker: 'PROOF OVER CLAIMS',
+      heading: 'สิ่งที่ผู้ปกครองควรเห็นหลังเรียน',
+      lead: 'แทนคำว่า “พัฒนาความคิดสร้างสรรค์” เว็บไซต์ควรแสดงหลักฐานของพัฒนาการ เป็นเรื่องราวที่ดูได้จริง',
+      items: [
+        {
+          number: '01',
+          title: 'Student Project Case',
+          description: 'โจทย์ → วิธีออกแบบ → ปัญหา → วิธีแก้ → ผลลัพธ์',
+        },
+        {
+          number: '02',
+          title: 'Progress Feedback',
+          description:
+            'Focus · Sequence · Problem Solving · Creativity · Coding Level',
+        },
+        {
+          number: '03',
+          title: 'Before / After',
+          description: 'เทียบผลงานแรกกับผลงานปัจจุบัน เพื่อให้เห็นพัฒนาการจริง',
+        },
+        {
+          number: '04',
+          title: 'Student Voice',
+          description: 'ให้เด็กเป็นคนอธิบายผลงาน ไม่ใช่ให้แบรนด์พูดแทนทั้งหมด',
+        },
+      ],
+    },
+    discoveryClass: {
+      photo: '/src/assets/landing/playlearn.webp',
+      photoAlt: 'เด็กกำลังทดลองเรียนหุ่นยนต์ที่ BotBuilder',
+      photoTag: 'ROBOTICS DISCOVERY CLASS',
+      photoCaption: 'ให้เด็กได้สร้าง ลอง และอธิบายด้วยตัวเอง',
+      kicker: 'ROBOTICS DISCOVERY CLASS',
+      heading: 'อย่าเดาว่าลูกเหมาะกับระดับไหน ให้เด็กได้ลองจริงก่อน',
+      lead: 'หลังทดลอง ผู้ปกครองจะได้รับ Feedback สั้น ๆ ว่าน้องสนใจอะไร ทำงานแบบไหน และ Learning Path ใดเหมาะที่สุด',
+      ctaLabel: 'รับคำแนะนำ + จอง Discovery Class',
+      helperText: 'ทีมครูจะช่วยแนะนำจากสิ่งที่น้องได้ลองทำจริง',
     },
     quiz: {
       heading: 'ทดสอบความรู้หุ่นยนต์!',
@@ -397,6 +507,46 @@ export const DEFAULT_SECTIONS_TH: Record<
         },
       ],
     },
+    faq: {
+      kicker: 'PARENT FAQ',
+      heading: 'คำถามที่พบบ่อยก่อนเริ่มเรียนต่อหุ่นยนต์และเขียนโค้ด',
+      lead: 'เรื่องที่ผู้ปกครองมักสงสัยก่อนพาเด็ก ๆ มาลองสร้าง คิด และเขียนโค้ดจริงที่ BotBuilder',
+      items: [
+        {
+          question:
+            'ลูกยังอ่านไม่คล่อง เริ่มเรียนต่อหุ่นยนต์และ Coding ได้ไหม?',
+          answer:
+            'ได้ครับ ระดับเริ่มต้น (อายุ 3–6 ปี) เรียนผ่านการสร้างกลไก การเรียงลำดับ และ visual block logic ก่อนค่อยเพิ่มความซับซ้อนของภาษาโปรแกรมเมื่อน้องพร้อม',
+        },
+        {
+          question: 'ต้องเก่งคณิตศาสตร์หรือมีพื้นฐานเขียนโค้ดมาก่อนหรือไม่?',
+          answer:
+            'ไม่จำเป็นครับ เราเริ่มจากการฝึกคิดเป็นขั้นตอน ทดลอง ปรับแก้ และแก้ปัญหา แล้วจึงค่อยเชื่อมแนวคิด STEM และคณิตศาสตร์เข้ากับภารกิจหุ่นยนต์อย่างเป็นธรรมชาติ',
+        },
+        {
+          question:
+            'เรียนที่สถาบันต่อหุ่นยนต์ ต่างจากการต่อ LEGO เล่นที่บ้านอย่างไร?',
+          answer:
+            'ทุกกิจกรรมมีโจทย์ภารกิจ การเขียนโปรแกรมควบคุมเซนเซอร์ การทดสอบจริง และการสะท้อนผล เด็กต้องทำให้หุ่นยนต์ที่สร้างทำงานได้ตามเป้าหมายและอธิบายเหตุผลของตัวเองได้',
+        },
+        {
+          question: 'ต้องซื้อชุดหุ่นยนต์ LEGO หรืออุปกรณ์มาเองไหม?',
+          answer:
+            'ไม่ต้องซื้อมาเองครับ ทางสถาบัน BotBuilder มีชุด LEGO Education, เซนเซอร์, บอร์ด Micro:bit และคอมพิวเตอร์เตรียมพร้อมให้ครบทุกคนในห้องเรียน (ยกเว้นคอร์ส Takeaway ที่แถมชุดหุ่นยนต์ให้เอากลับไปฝึกต่อที่บ้าน)',
+        },
+        {
+          question: 'ถ้าลูกเรียนรู้เร็วกว่าช่วงอายุ ครูจะปรับเนื้อหาให้ไหม?',
+          answer:
+            'ปรับให้ครับ ครูประเมินจากความสามารถจริงของน้องแต่ละคน หากเข้าใจเร็วจะเพิ่มระดับความยากของโจทย์ อัลกอริทึม โค้ด หรือฮาร์ดแวร์ รวมถึงต่อยอดสู่ทีมแข่งขัน FLL และ WRO',
+        },
+        {
+          question:
+            'BotBuilder Thailand เปิดสอนที่สาขาไหนบ้าง และมีทดลองเรียนฟรีไหม?',
+          answer:
+            'เปิดสอน 2 สาขาในจังหวัดชลบุรี ได้แก่ สาขาบางแสน (ติด รร.สาธิตพิบูลบำเพ็ญ ม.บูรพา) และสาขาศรีราชา (ห้างอิออนศรีราชา ชั้น 3 ข้าง รร.อัสสัมชัญศรีราชา) และมีสิทธิ์จองทดลองเรียนฟรี 1 ครั้งผ่าน LINE @botbuilderthailand ครับ',
+        },
+      ],
+    },
     cta: {
       heading: 'พร้อมเริ่มก้าวแรกไปกับเราหรือยัง?',
       paragraph:
@@ -409,10 +559,14 @@ export const DEFAULT_SECTIONS_TH: Record<
         'สถาบันต่อหุ่นยนต์และโรงเรียนสอนเขียนโค้ดสำหรับเด็ก ที่เชื่อว่าการเรียนรู้ที่ดีที่สุดคือการสร้างสรรค์และลงมือทำด้วยตัวเอง',
       quickLinks: 'ลิงก์ด่วน',
       courses: 'คอร์สเรียน',
+      bangsaenLabel: 'สาขาบางแสน ชลบุรี',
+      srirachaLabel: 'สาขาศรีราชา ชลบุรี',
       aboutUs: 'เกี่ยวกับเรา',
       resources: 'คลังความรู้',
       support: 'ช่วยเหลือ',
       promotion: 'โปรโมชั่น',
+      lineLabel: 'LINE OA: @botbuilderthailand',
+      privacyLabel: 'นโยบายความเป็นส่วนตัว',
       copyright: '© 2026 BotBuilder Thailand. All rights reserved.',
     },
   },
@@ -434,7 +588,7 @@ export const DEFAULT_SECTIONS_TH: Record<
           likeText: 'ชอบโปรโมชั่นนี้ กดไลก์เพจได้ที่',
           likeLabel: 'BotBuilderThailand',
           likeUrl: 'https://www.facebook.com/BotBuilderThailand/',
-          image: '/src/assets/landing/promotions.png',
+          image: '/src/assets/landing/promotions.webp',
         },
         {
           label: 'กิจกรรมพิเศษ',
@@ -449,7 +603,7 @@ export const DEFAULT_SECTIONS_TH: Record<
           ],
           price: 'ราคา 890 บาท / รอบ',
           note: '*รวมอุปกรณ์และชีทกิจกรรมเรียบร้อยแล้ว',
-          image: '/src/assets/landing/happyplaytime.png',
+          image: '/src/assets/landing/happyplaytime.webp',
         },
         {
           label: 'Holiday Camp',
@@ -463,7 +617,7 @@ export const DEFAULT_SECTIONS_TH: Record<
             'รับเกียรติบัตรเข้าร่วมกิจกรรมพร้อมผลงานสะสม',
           ],
           price: 'ราคา 4,500 บาท (รวมอาหารกลางวัน)',
-          image: '/src/assets/landing/exploringspace.png',
+          image: '/src/assets/landing/exploringspace.webp',
         },
         {
           label: 'Takeaway Course',
@@ -477,7 +631,7 @@ export const DEFAULT_SECTIONS_TH: Record<
             'เรียน 4 ครั้ง ครั้งละ 2 ชั่วโมง',
           ],
           price: 'ราคา 6,900 บาท (ฟรีชุดหุ่นยนต์กลับบ้าน)',
-          image: '/src/assets/landing/takeaway.png',
+          image: '/src/assets/landing/takeaway.webp',
         },
         {
           label: 'Takeaway Course',
@@ -490,7 +644,7 @@ export const DEFAULT_SECTIONS_TH: Record<
             'รวมอุปกรณ์ฮาร์ดแวร์กลับบ้าน',
           ],
           price: 'ราคา 7,900 บาท',
-          image: '/src/assets/landing/takegreen.png',
+          image: '/src/assets/landing/takegreen.webp',
         },
       ],
       cta: {
@@ -515,7 +669,7 @@ export const DEFAULT_SECTIONS_TH: Record<
             'เรียนรู้พื้นฐานกลไกอย่างง่ายผ่าน LEGO Education (WeDo & Spike Essential)',
             'ฝึกทักษะการสังเกต มิติสัมพันธ์ และลำดับขั้นตอนการทำงานอย่างเป็นระบบ',
           ],
-          image: '/src/assets/landing/playlearn.png',
+          image: '/src/assets/landing/playlearn.webp',
         },
         {
           badge: 'อายุ 7 - 10 ปี',
@@ -524,7 +678,7 @@ export const DEFAULT_SECTIONS_TH: Record<
             'สร้างและเขียนโปรแกรมควบคุมหุ่นยนต์ด้วย Scratch & Block-based coding',
             'เรียนรู้การทำงานของเซนเซอร์ตรวจจับแสง เสียง และระยะทางผ่านภารกิจสนุก ๆ',
           ],
-          image: '/src/assets/landing/roboticcamp.png',
+          image: '/src/assets/landing/roboticcamp.webp',
         },
         {
           badge: 'อายุ 11 - 16 ปี',
@@ -533,7 +687,7 @@ export const DEFAULT_SECTIONS_TH: Record<
             'ออกแบบหุ่นยนต์ระดับสูงด้วย LEGO Spike Prime และการเขียนโค้ดด้วย Python',
             'เตรียมความพร้อมก้าวสู่การแข่งขันหุ่นยนต์ระดับประเทศและนานาชาติ (FLL / WRO)',
           ],
-          image: '/src/assets/landing/precompete.png',
+          image: '/src/assets/landing/precompete.webp',
         },
       ],
     },
@@ -546,19 +700,54 @@ export const DEFAULT_SECTIONS_TH: Record<
         'บทความ กิจกรรม และโจทย์สนุก ๆ ที่ช่วยต่อยอดการเรียนรู้ด้านหุ่นยนต์',
       items: [
         {
+          icon: 'checklist',
+          slug: 'how-to-choose-robotics-coding-school',
+          path: '/resources/how-to-choose-robotics-coding-school',
+          category: 'คู่มือผู้ปกครอง',
+          readingMinutes: 5,
+          title:
+            'วิธีเลือกสถาบันต่อหุ่นยนต์และโรงเรียนสอนเขียนโค้ดสำหรับเด็ก (เช็กลิสต์ 6 ข้อ)',
+          text: 'เกณฑ์สำคัญ 6 ข้อที่ผู้ปกครองควรสังเกตก่อนเลือกโรงเรียนสอนต่อหุ่นยนต์และเขียนโค้ด เพื่อให้ลูกได้ฝึกคิด แก้ปัญหา และต่อยอดได้จริงในระยะยาว',
+        },
+        {
+          icon: 'school',
+          slug: 'robotics-coding-by-age-3-to-16',
+          path: '/resources/robotics-coding-by-age-3-to-16',
+          category: 'เส้นทางการเรียนรู้',
+          readingMinutes: 5,
+          title:
+            'เด็กอายุเท่าไหร่เริ่มเรียนต่อหุ่นยนต์และเขียนโค้ดได้? คู่มือเลือกคอร์สตามวัย 3–16 ปี',
+          text: 'เจาะลึกพัฒนาการและหลักสูตรเรียนต่อหุ่นยนต์-เขียนโค้ดที่เหมาะสมในแต่ละช่วงวัย ตั้งแต่อนุบาล 3 ขวบ จนถึงมัธยม 16 ปี',
+        },
+        {
           icon: 'article',
-          title: 'คู่มือการใช้งาน LEGO Spike Prime เบื้องต้น',
-          text: 'รวมเทคนิคการประกอบโครงสร้างและการใช้เซนเซอร์ที่น้อง ๆ ควรรู้ก่อนเริ่มสร้างหุ่นยนต์ตัวแรก',
+          slug: 'lego-spike-prime-guide',
+          path: '/resources/lego-spike-prime-guide',
+          category: 'คู่มืออุปกรณ์ STEM',
+          readingMinutes: 4,
+          title:
+            'คู่มือ LEGO Education & Spike Prime เบื้องต้น: ต่างจากการต่อเลโก้เล่นที่บ้านอย่างไร',
+          text: 'รวมโครงสร้างพื้นฐาน เซนเซอร์สำคัญ และหลักการทำงานของ LEGO Spike Prime ที่น้องๆ ควรรู้ก่อนสร้างหุ่นยนต์ตัวแรก',
         },
         {
           icon: 'extension',
-          title: '10 โจทย์ท้าทายเขียนโค้ด Scratch สำหรับเด็ก',
-          text: 'ฝึกตรรกะการคิดแก้ปัญหาด้วยมินิเกมและภารกิจควบคุมตัวละครอย่างสนุกสนาน',
+          slug: 'scratch-to-python-for-kids',
+          path: '/resources/scratch-to-python-for-kids',
+          category: 'การเขียนโค้ดเด็ก',
+          readingMinutes: 5,
+          title:
+            'เส้นทางเรียนเขียนโค้ดเด็ก จาก Block Coding / Scratch สู่ Micro:bit และ Python',
+          text: 'อธิบายลำดับการเรียนเขียนโปรแกรมสำหรับเด็ก ตั้งแต่ลากบล็อกคำสั่งจนถึงเขียนโค้ด Python ควบคุมหุ่นยนต์และเซนเซอร์จริง',
         },
         {
           icon: 'emoji_events',
-          title: 'แนวทางการเตรียมตัวสอบแข่งขันหุ่นยนต์ FLL',
-          text: 'เคล็ดลับจากรุ่นพี่ที่เคยผ่านเวทีแข่งขันจริง ทั้งการวางแผน การนำเสนอ และการลุยภารกิจสนาม',
+          slug: 'fll-wro-robotics-competition-guide',
+          path: '/resources/fll-wro-robotics-competition-guide',
+          category: 'การแข่งขันหุ่นยนต์',
+          readingMinutes: 5,
+          title:
+            'เตรียมความพร้อมลูกสู่สนามแข่งหุ่นยนต์ FLL และ WRO ตั้งแต่พื้นฐาน',
+          text: 'รู้จักความต่างระหว่างสนามแข่ง FLL กับ WRO และ 4 ทักษะสำคัญที่เด็กควรฝึกก่อนลงสนามแข่งหุ่นยนต์จริง',
         },
       ],
     },
@@ -573,7 +762,7 @@ export const DEFAULT_SECTIONS_TH: Record<
       missionHeading: 'พันธกิจของเรา',
       missionText:
         'เราพัฒนาทักษะแห่งอนาคตผ่านการเรียนรู้ด้านวิทยาศาสตร์ เทคโนโลยี วิศวกรรมศาสตร์ และคณิตศาสตร์อย่างสนุกสนาน',
-      image: '/src/assets/landing/intro.png',
+      image: '/src/assets/landing/intro.webp',
       imageAlt: 'เกี่ยวกับ BotBuilder',
     },
   },
@@ -595,8 +784,11 @@ export const DEFAULT_SECTIONS_EN: Record<
       },
     },
     hero: {
-      image: '/src/assets/landing/intro.png',
+      kicker: 'Robotics & Coding Academy for Kids • Bangsaen & Sriracha',
+      image: '/src/assets/landing/intro.webp',
       imageAlt: 'Children experimenting with robotics at BotBuilder',
+      imageCaption:
+        'A space where kids build, experiment, and solve problems on their own',
       titleHighlight: 'Think.',
       titleRest: 'Build.\nCode.\nExplain.',
       paragraph:
@@ -612,95 +804,206 @@ export const DEFAULT_SECTIONS_EN: Record<
       ctaLabel: 'Book Free Trial Class',
       ctaBangsaen: 'Bangsaen Branch',
       ctaSriracha: 'Sriracha Branch',
-    },
-    benefits: {
-      heading: 'Why Learn With Us?',
-      items: [
+      highlights: [
         {
-          icon: 'pan_tool',
-          title: 'HANDS-ON LEARNING',
-          text: 'Focus on actual practice over theory. Kids build and program robots from their very first hour.',
+          title: 'Hands-on Learning',
+          text: 'Build, test, and learn from real hardware',
         },
         {
-          icon: 'school',
-          title: 'CERTIFIED MENTORS',
-          text: 'Taught by certified STEM and robotics experts with direct experience working with children.',
+          title: 'Age 3–16',
+          text: 'Progressive learning paths by age and skill',
         },
         {
-          icon: 'rocket_launch',
-          title: 'FUTURE SKILLS',
-          text: 'Prepare for the 21st century with critical thinking and complex problem-solving skills.',
+          title: 'Build + Code',
+          text: 'Connect mechanics, sensors, and programming',
+        },
+        {
+          title: 'Think + Explain',
+          text: 'Practice reasoning, debugging, and presentation',
         },
       ],
     },
     activityFormats: {
+      kicker: 'WHAT LEARNING REALLY LOOKS LIKE',
       heading: 'Let real moments tell the story of fun, creative learning',
+      intro:
+        'Children do not sit and watch demonstrations. They work hands-on with models, fields, missions, and their own code while coaches ask guiding questions.',
       items: [
         {
-          image: '/src/assets/landing/playlearn.png',
+          image: '/src/assets/landing/playlearn.webp',
           title: 'Mission-based learning',
           description: 'Hands-on challenges with real, visible results.',
         },
         {
-          image: '/src/assets/landing/roboticcamp.png',
+          image: '/src/assets/landing/roboticcamp.webp',
           title: 'Teacher as coach',
           description:
             'Teachers help children think rather than provide every answer.',
         },
         {
-          image: '/src/assets/landing/precompete.png',
+          image: '/src/assets/landing/precompete.webp',
           title: 'Hands-on',
           description: 'Children build, adjust, and experiment for themselves.',
         },
       ],
     },
-    gallery: {
-      heading: 'Student Works & Certificates',
-      paragraph:
-        'Children create unique projects they are proud of, earning certificates at every level.',
-      courseCertified: 'Course Certified',
-      skillBadges: 'Skill Badges',
-      imageAlt: 'BotBuilder Student Project',
-      certificateImage: '/src/assets/landing/cretificate.jpg',
-    },
-    activityGallery: {
-      heading: 'BotBuilder Activity Gallery',
-      groups: [
+    courseMatcher: {
+      photo: '/src/assets/landing/inside1.webp',
+      photoAlt: 'Children building and learning robotics',
+      kicker: 'COURSE MATCHER',
+      heading: 'Where should your child start?',
+      lead: 'Age is only the starting point. The right level depends on curiosity, focus, building habits, problem-solving, and coding background.',
+      ctaLabel: 'Get a coach assessment in a real trial class',
+      options: [
         {
-          title: 'Internal Activities',
-          photos: [
-            {
-              src: '/src/assets/landing/promotions.png',
-              alt: 'BotBuilder Promotional Activity',
-            },
-            {
-              src: '/src/assets/landing/happyplaytime.png',
-              alt: 'Happy Play Time Activity',
-            },
-            {
-              src: '/src/assets/landing/precompete.png',
-              alt: 'Robotics Competition Preparation',
-            },
-          ],
+          id: 'little',
+          age: 'Ages 3–5',
+          tag: 'LITTLE BUILDER',
+          title: 'Start thinking like a coder before reading fluently',
+          description:
+            'Build focus, fine motor skills, sequencing, spatial awareness, and cause-and-effect reasoning through purposeful building.',
+          skills: ['Fine Motor', 'Sequence', 'Focus', 'Cause & Effect'],
+          path: 'Beginner → Intermediate',
         },
         {
-          title: 'Outdoor Camps',
-          photos: [
-            {
-              src: '/src/assets/landing/exploringspace.png',
-              alt: 'Holiday Camp: Space Exploration',
-            },
-            {
-              src: '/src/assets/landing/takeaway.png',
-              alt: 'Robot Takeaway Course with Microbit',
-            },
-            {
-              src: '/src/assets/landing/takegreen.png',
-              alt: 'Robot Takeaway Course with Python',
-            },
-          ],
+          id: 'young',
+          age: 'Ages 6–9',
+          tag: 'YOUNG CREATOR',
+          title: 'From loving to build to controlling what they create',
+          description:
+            'Grow creativity, problem solving, and block coding through robots that move, sense, and complete real missions.',
+          skills: ['Mechanism', 'Sensor', 'Block Coding', 'Creative Build'],
+          path: 'Intermediate → Creator',
+        },
+        {
+          id: 'challenge',
+          age: 'Ages 10–12',
+          tag: 'ROBOT CHALLENGER',
+          title: 'Not just finishing a build, but solving real missions',
+          description:
+            'Develop structured coding, systematic debugging, mission strategy, and presentations for complex challenges.',
+          skills: ['Algorithm', 'Navigation', 'Automation', 'Presentation'],
+          path: 'Creator → Challenge → Competition',
+        },
+        {
+          id: 'future',
+          age: 'Ages 13–16',
+          tag: 'FUTURE DEVELOPER',
+          title: 'Connect robotics with real computing and engineering',
+          description:
+            'Advance to Micro:bit, sensors, algorithms, control systems, Python, and real engineering portfolios.',
+          skills: ['Micro:bit', 'Sensor', 'Control', 'Python'],
+          path: 'Challenge → Micro:bit → Python / Portfolio',
         },
       ],
+    },
+    learningMethod: {
+      kicker: 'HOW BOTBUILDER TEACHES',
+      heading: 'Build. Code. Solve. Present.',
+      lead: 'The goal of a class is not just finishing a model, but understanding why it works and knowing how to debug when the first try fails.',
+      photo: '/src/assets/landing/bot-builder-390.webp',
+      photoAlt: 'BotBuilder learning process',
+      steps: [
+        {
+          number: '01',
+          title: 'Build',
+          description:
+            'Understand structures, gears, levers, wheels, and real motion.',
+        },
+        {
+          number: '02',
+          title: 'Code',
+          description:
+            'Use events, inputs, decisions, and actions to control their robot.',
+        },
+        {
+          number: '03',
+          title: 'Solve',
+          description:
+            'Test → Fail → Fix: change one variable at a time and learn from real results.',
+        },
+        {
+          number: '04',
+          title: 'Present',
+          description:
+            'Explain the mission, design choices, challenges, and fixes in their own words.',
+        },
+      ],
+    },
+    studentProjects: {
+      kicker: 'STUDENT WORK AS EVIDENCE',
+      heading:
+        'Projects are not just finished models — they are proof of thinking',
+      lead: 'Real student projects tell the story of the challenge, experiments, and fixes rather than a catalog model.',
+      feature: {
+        image: '/src/assets/landing/exploringspace.webp',
+        imageAlt: 'Student showcasing robotics project',
+        tag: 'STUDENT PROJECT',
+        title: 'Build something you can explain',
+        description:
+          'Students understand what every part does and explain the reasoning behind their own design.',
+      },
+      stack1: {
+        image: '/src/assets/landing/playlearn.webp',
+        imageAlt: 'Student assembling robot model',
+        tag: 'PROCESS',
+        title: 'From parts to idea',
+      },
+      stack2: {
+        image: '/src/assets/landing/roboticcamp.webp',
+        imageAlt: 'Robotics mission field',
+        tag: 'MISSION',
+        title: 'Make it work in the real field',
+      },
+    },
+    parentProof: {
+      photo1: '/src/assets/landing/inside1.webp',
+      photo1Alt: 'Coach and students in BotBuilder class',
+      photo2: '/src/assets/landing/exploringspace.webp',
+      photo2Alt: 'Student with robotics creation',
+      photo3: '/src/assets/landing/roboticcamp.webp',
+      photo3Alt: 'Student testing robot on field',
+      kicker: 'PROOF OVER CLAIMS',
+      heading: 'What parents should see after class',
+      lead: 'Instead of vague claims about creativity, we show real evidence of growth through documented projects and feedback.',
+      items: [
+        {
+          number: '01',
+          title: 'Student Project Case',
+          description: 'Challenge → Design → Problem → Fix → Result',
+        },
+        {
+          number: '02',
+          title: 'Progress Feedback',
+          description:
+            'Focus · Sequence · Problem Solving · Creativity · Coding Level',
+        },
+        {
+          number: '03',
+          title: 'Before / After',
+          description:
+            'Compare early builds with current projects to see real growth.',
+        },
+        {
+          number: '04',
+          title: 'Student Voice',
+          description:
+            'Children explain their own work rather than letting the brand speak for them.',
+        },
+      ],
+    },
+    discoveryClass: {
+      photo: '/src/assets/landing/playlearn.webp',
+      photoAlt: 'Child trying a robotics discovery class at BotBuilder',
+      photoTag: 'ROBOTICS DISCOVERY CLASS',
+      photoCaption:
+        'Let your child build, test, and explain in their own words',
+      kicker: 'ROBOTICS DISCOVERY CLASS',
+      heading: 'Do not guess the right level — let your child try first',
+      lead: 'After the session, parents receive clear feedback on interests, work style, and the best learning path.',
+      ctaLabel: 'Get Advice + Book Discovery Class',
+      helperText:
+        'Our coaches recommend the next step from real hands-on observation.',
     },
     quiz: {
       heading: 'Test Your Robotics Knowledge!',
@@ -792,6 +1095,47 @@ export const DEFAULT_SECTIONS_EN: Record<
         },
       ],
     },
+    faq: {
+      kicker: 'PARENT FAQ',
+      heading: 'Frequently asked questions before starting robotics & coding',
+      lead: 'Common questions parents ask before bringing their children to build, think, and code at BotBuilder.',
+      items: [
+        {
+          question:
+            'Can my child start coding if they cannot read fluently yet?',
+          answer:
+            'Yes. Beginners (ages 3–6) learn through mechanical building, sequencing, and visual block logic before moving to text-based languages.',
+        },
+        {
+          question:
+            'Does my child need to be strong in math or have prior coding experience?',
+          answer:
+            'No prior experience is needed. We start with step-by-step thinking, testing, and problem solving, then connect STEM and math naturally.',
+        },
+        {
+          question:
+            'How is learning at a robotics academy different from playing LEGO at home?',
+          answer:
+            'Every session has missions, sensor programming, real field tests, and reflection so children make their designs work and explain why.',
+        },
+        {
+          question: 'Do we need to buy LEGO kits or laptops?',
+          answer:
+            'No. BotBuilder provides LEGO Education kits, sensors, Micro:bit boards, and computers for every student in class.',
+        },
+        {
+          question: 'What if my child learns faster than their age group?',
+          answer:
+            'Coaches assess each child individually and increase challenge depth in algorithms, coding, hardware, or FLL/WRO competition prep.',
+        },
+        {
+          question:
+            'Where are BotBuilder Thailand branches located and is there a free trial?',
+          answer:
+            'We have 2 branches in Chonburi: Bangsaen and Sriracha (AEON 3rd Floor), with 1 free trial class bookable via LINE @botbuilderthailand.',
+        },
+      ],
+    },
     cta: {
       heading: 'Ready to Take the First Step?',
       paragraph:
@@ -799,16 +1143,20 @@ export const DEFAULT_SECTIONS_EN: Record<
       button: 'REGISTER NOW',
     },
     footer: {
-      brandTitle: 'BOT BUILDER',
+      brandTitle: 'BOTBUILDER THAILAND',
       brandText:
-        'Robotics and Innovation Learning Center for kids, believing the best learning comes from creating with own hands.',
+        'Robotics and coding academy for kids, believing the best learning comes from creating and building hands-on.',
       quickLinks: 'QUICK LINKS',
       courses: 'Courses',
+      bangsaenLabel: 'Bangsaen Branch, Chonburi',
+      srirachaLabel: 'Sriracha Branch, Chonburi',
       aboutUs: 'About Us',
       resources: 'Resources',
       support: 'SUPPORT',
       promotion: 'Promotion',
-      copyright: '© 2024 Bot Builder Academy. Built for future engineers.',
+      lineLabel: 'LINE OA: @botbuilderthailand',
+      privacyLabel: 'Privacy Policy',
+      copyright: '© 2026 BotBuilder Thailand. All rights reserved.',
     },
   },
   promotions: {
@@ -828,7 +1176,7 @@ export const DEFAULT_SECTIONS_EN: Record<
           likeText: 'Like this deal? Visit our Facebook page at',
           likeLabel: 'BotBuilderThailand',
           likeUrl: 'https://www.facebook.com/BotBuilderThailand/',
-          image: '/src/assets/landing/promotions.png',
+          image: '/src/assets/landing/promotions.webp',
         },
         {
           label: 'Special Activity',
@@ -843,7 +1191,7 @@ export const DEFAULT_SECTIONS_EN: Record<
           ],
           price: '890 THB / session',
           note: '*Equipment and activity sheets included',
-          image: '/src/assets/landing/happyplaytime.png',
+          image: '/src/assets/landing/happyplaytime.webp',
         },
         {
           label: 'Holiday Camp',
@@ -852,12 +1200,12 @@ export const DEFAULT_SECTIONS_EN: Record<
             '3-day space robotics camp! Learn to build rover bots, Mars explorers, and launch pads.',
           ],
           details: [
-            'October 15 - 17, 2024',
+            'School break 3-day camp',
             '09:00 - 15:30',
             'Certificate of completion & portfolio items included',
           ],
           price: '4,500 THB (Includes lunch)',
-          image: '/src/assets/landing/exploringspace.png',
+          image: '/src/assets/landing/exploringspace.webp',
         },
         {
           label: 'Takeaway Course',
@@ -868,7 +1216,7 @@ export const DEFAULT_SECTIONS_EN: Record<
           ],
           details: ['Suitable for ages 8+', '4 sessions, 2 hours each'],
           price: '6,900 THB (Includes takeaway robot kit)',
-          image: '/src/assets/landing/takeaway.png',
+          image: '/src/assets/landing/takeaway.webp',
         },
         {
           label: 'Takeaway Course',
@@ -881,7 +1229,7 @@ export const DEFAULT_SECTIONS_EN: Record<
             'Hardware kit included to take home',
           ],
           price: '7,900 THB',
-          image: '/src/assets/landing/takegreen.png',
+          image: '/src/assets/landing/takegreen.webp',
         },
       ],
       cta: {
@@ -898,7 +1246,7 @@ export const DEFAULT_SECTIONS_EN: Record<
       title: 'Courses Designed for Every Age Group',
       paragraph:
         'Choose the learning pathway that fits your child’s interests and skill level.',
-      buttonText: 'View Details',
+      buttonText: 'Book Trial / Inquire Course',
       items: [
         {
           badge: 'Ages 4 - 6 Years',
@@ -907,7 +1255,7 @@ export const DEFAULT_SECTIONS_EN: Record<
             'Learn basic mechanics with LEGO Education (WeDo & Spike Essential)',
             'Develop spatial awareness, observation, and step-by-step logical thinking',
           ],
-          image: '/src/assets/landing/playlearn.png',
+          image: '/src/assets/landing/playlearn.webp',
         },
         {
           badge: 'Ages 7 - 10 Years',
@@ -916,7 +1264,7 @@ export const DEFAULT_SECTIONS_EN: Record<
             'Build and code robots with Scratch & Block-based coding',
             'Learn sensors for light, sound, and distance with engaging missions',
           ],
-          image: '/src/assets/landing/roboticcamp.png',
+          image: '/src/assets/landing/roboticcamp.webp',
         },
         {
           badge: 'Ages 11 - 16 Years',
@@ -925,7 +1273,7 @@ export const DEFAULT_SECTIONS_EN: Record<
             'Advanced robot design with LEGO Spike Prime and Python coding',
             'Prepare for national and international robotics competitions (FLL / WRO)',
           ],
-          image: '/src/assets/landing/precompete.png',
+          image: '/src/assets/landing/precompete.webp',
         },
       ],
     },
@@ -938,33 +1286,67 @@ export const DEFAULT_SECTIONS_EN: Record<
         'Articles, activity sheets, and fun challenges to boost robotics learning.',
       items: [
         {
+          icon: 'checklist',
+          slug: 'how-to-choose-robotics-coding-school',
+          path: '/resources/how-to-choose-robotics-coding-school',
+          category: 'Parent Guide',
+          readingMinutes: 5,
+          title:
+            'How to Choose a Robotics & Coding Academy for Kids (6-Point Checklist)',
+          text: 'Six practical criteria parents can check before choosing a robotics and coding school.',
+        },
+        {
+          icon: 'school',
+          slug: 'robotics-coding-by-age-3-to-16',
+          path: '/resources/robotics-coding-by-age-3-to-16',
+          category: 'Learning Path',
+          readingMinutes: 5,
+          title:
+            'What Age Can Kids Start Robotics & Coding? Guide for Ages 3–16',
+          text: 'Developmental milestones and ideal robotics-coding pathways from kindergarten through high school.',
+        },
+        {
           icon: 'article',
-          title: 'Getting Started with LEGO Spike Prime',
-          text: 'Essential structural assembly techniques and sensor guides before building your first robot.',
+          slug: 'lego-spike-prime-guide',
+          path: '/resources/lego-spike-prime-guide',
+          category: 'STEM Equipment',
+          readingMinutes: 4,
+          title: 'Getting Started with LEGO Education & Spike Prime',
+          text: 'Essential structural assembly techniques, hubs, motors, and sensor guides before building your first robot.',
         },
         {
           icon: 'extension',
-          title: '10 Scratch Coding Challenges for Kids',
-          text: 'Fun mini-games and character missions to develop problem-solving logic.',
+          slug: 'scratch-to-python-for-kids',
+          path: '/resources/scratch-to-python-for-kids',
+          category: 'Kids Coding',
+          readingMinutes: 5,
+          title:
+            'Kids Coding Roadmap: From Block Coding & Scratch to Micro:bit and Python',
+          text: 'Step-by-step transition from visual blocks to text-based Python controlling real sensors and robots.',
         },
         {
           icon: 'emoji_events',
-          title: 'Guide to Preparing for FLL Robotics Competition',
-          text: 'Tips from seasoned competitors on planning, presentations, and field challenges.',
+          slug: 'fll-wro-robotics-competition-guide',
+          path: '/resources/fll-wro-robotics-competition-guide',
+          category: 'Competitions',
+          readingMinutes: 5,
+          title:
+            'Preparing for FLL & WRO Robotics Competitions from the Basics',
+          text: 'Key differences between FLL and WRO and four core skills to build before competition day.',
         },
       ],
     },
   },
   about: {
     aboutPage: {
-      eyebrow: 'ABOUT BOT BUILDER',
+      eyebrow: 'ABOUT BOTBUILDER THAILAND',
       title: 'We Believe the Best Learning Happens by Building',
       intro:
-        'Bot Builder creates a learning environment where children experiment, think, and grow alongside technology.',
+        'BotBuilder Thailand creates a learning environment where children experiment, think, analyze, and explain their creations.',
       missionHeading: 'Our Mission',
       missionText:
         'We develop future-ready skills through joyful hands-on learning in Science, Technology, Engineering, and Mathematics.',
-      image: '/src/assets/landing/intro.png',
+      image: '/src/assets/landing/intro.webp',
       imageAlt: 'About BotBuilder',
     },
   },

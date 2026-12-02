@@ -23,15 +23,18 @@ function loadAssetHelper(apiUrl = 'https://botbuilder-api.onrender.com') {
     default: `/assets/bundled-${specifier.split('/').pop()}`,
   });
 
-  runInNewContext(code, { module, exports: module.exports, require: resolve });
+  runInNewContext(code, { module, exports: module.exports, require: resolve, URL });
   return module.exports.resolveAssetUrl;
 }
 
 const resolveAssetUrl = loadAssetHelper();
 
-test('resolves legacy Vite-hashed URLs stored in production DB across all pages and locales', () => {
+test('resolves legacy Vite-hashed relative and absolute URLs stored in production DB', () => {
   const liveDbCases = [
     ['/assets/intro-9sWoMItA.png', '/assets/bundled-intro.webp'],
+    ['https://www.botbuilderthailand.com/assets/intro-9sWoMItA.png', '/assets/bundled-intro.webp'],
+    ['https://botbuilderthailand.com/assets/intro-9sWoMItA.png', '/assets/bundled-intro.webp'],
+    ['http://localhost:9000/src/assets/landing/intro.png', '/assets/bundled-intro.webp'],
     ['/assets/playlearn-CXl3_ofV.png', '/assets/bundled-playlearn.webp'],
     ['/assets/roboticcamp-Chm8WIuH.png', '/assets/bundled-roboticcamp.webp'],
     ['/assets/precompete-C2IK2FBA.png', '/assets/bundled-precompete.webp'],
@@ -52,7 +55,19 @@ test('resolves legacy Vite-hashed URLs stored in production DB across all pages 
   }
 });
 
-test('keeps /uploads/, external URLs, and data URIs untouched', () => {
+test('normalizes /api/uploads/ and /uploads/ paths across environments while preserving external URLs', () => {
+  assert.equal(
+    resolveAssetUrl('/api/uploads/img-12345.webp'),
+    'https://botbuilder-api.onrender.com/api/uploads/img-12345.webp',
+  );
+  assert.equal(
+    resolveAssetUrl('http://localhost:3000/api/uploads/img-12345.webp'),
+    'https://botbuilder-api.onrender.com/api/uploads/img-12345.webp',
+  );
+  assert.equal(
+    resolveAssetUrl('http://localhost:3000/uploads/images/img-12345.png'),
+    'https://botbuilder-api.onrender.com/uploads/images/img-12345.png',
+  );
   assert.equal(
     resolveAssetUrl('/uploads/logo-12345678.png'),
     'https://botbuilder-api.onrender.com/uploads/logo-12345678.png',
@@ -62,5 +77,6 @@ test('keeps /uploads/, external URLs, and data URIs untouched', () => {
     'https://images.unsplash.com/photo-123',
   );
   assert.equal(resolveAssetUrl('data:image/png;base64,abc'), 'data:image/png;base64,abc');
+  assert.equal(resolveAssetUrl('blob:https://example.com/1'), 'blob:https://example.com/1');
   assert.equal(resolveAssetUrl(''), '');
 });

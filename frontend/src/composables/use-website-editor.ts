@@ -9,18 +9,19 @@ export * from './website-editor/style-overrides';
 export * from './website-editor/custom-sections';
 
 import { computed, effectScope, nextTick, watch } from 'vue';
+import axios from 'axios';
 import type {
   ActivePage,
   EditorLocale,
   PageDataResponse,
   SectionNavItem,
 } from './website-editor/types';
-
 import {
   createInitialState,
   createInitialEnState,
   SECTION_TITLE_MAP,
   IMAGE_BLOCK_SIZES,
+  PAGE_ROUTE_MAP,
   getDefaultImageSrcs,
   AVAILABLE_ICONS,
   getFallbackNavSections,
@@ -41,6 +42,9 @@ import {
   ghostBlockType,
   isLoading,
   isSaving,
+  isUsingFallback,
+  lastSyncedVersion,
+  hasQuizChanges,
   isDirty,
   error,
   isMobileNavOpen,
@@ -60,7 +64,6 @@ import {
   canRedo,
   undo,
   redo,
-  captureInlineDomStates,
   clearHistory,
 } from './website-editor/history';
 import {
@@ -127,20 +130,20 @@ const liveSyncChannel =
     ? new BroadcastChannel('botbuilder-live-sync')
     : null;
 
-/**
- * Content keys owned by each page. Saving sends only these (plus the shared header and
- * footer), so saving one page can never overwrite another page with stale in-memory data.
- */
-const SHARED_SECTION_KEYS = ['header', 'footer'];
-const PAGE_SECTION_KEYS: Record<ActivePage, string[]> = {
+const SHARED_SECTION_KEYS = ['header', 'footer'] as const;
+
+const PAGE_SECTION_KEYS: Record<ActivePage, readonly string[]> = {
   home: [
     'hero',
-    'benefits',
     'activityFormats',
-    'gallery',
-    'activityGallery',
+    'courseMatcher',
+    'learningMethod',
+    'studentProjects',
+    'parentProof',
+    'discoveryClass',
     'quiz',
     'branches',
+    'faq',
     'cta',
   ],
   promotions: ['promotionsPage'],
@@ -149,26 +152,82 @@ const PAGE_SECTION_KEYS: Record<ActivePage, string[]> = {
   about: ['aboutPage'],
 };
 
-function pickPageSections(
-  page: ActivePage,
-  state: ReturnType<typeof createInitialState>,
-): Record<string, unknown> {
-  const source = state as unknown as Record<string, unknown>;
-  const keys = [...SHARED_SECTION_KEYS, ...(PAGE_SECTION_KEYS[page] || [])];
-  return Object.fromEntries(keys.filter((key) => key in source).map((key) => [key, source[key]]));
-}
+const ALL_CONTENT_SECTION_KEYS = [
+  'header',
+  'hero',
+  'activityFormats',
+  'courseMatcher',
+  'learningMethod',
+  'studentProjects',
+  'parentProof',
+  'discoveryClass',
+  'quiz',
+  'branches',
+  'faq',
+  'cta',
+  'footer',
+  'promotionsPage',
+  'coursesPage',
+  'resourcesPage',
+  'aboutPage',
+] as const;
 
 const RETIRED_SECTION_IDS = new Set(['benefits', 'gallery', 'learningJourney', 'activityGallery']);
 
-// Dirty tracking: any change the admin makes after a load or save marks the editor dirty.
 let dirtyTrackingSuspended = 0;
 let dirtyWatcherStarted = false;
+let fetchSequence = 0;
+let activeFetchController: AbortController | null = null;
+
+function createFreshLocaleState(locale: EditorLocale): ReturnType<typeof createInitialState> {
+  return locale === 'en-US' ? createInitialEnState() : createInitialState();
+}
+
+function deepClone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function mergeRecordWithDefault(
+  defaults: Record<string, unknown>,
+  incoming: Record<string, unknown>,
+): Record<string, unknown> {
+  const result = deepClone(defaults);
+  for (const [key, value] of Object.entries(incoming)) {
+    if (value === undefined) continue;
+    const defaultValue = result[key];
+    if (isPlainRecord(defaultValue) && isPlainRecord(value)) {
+      result[key] = mergeRecordWithDefault(defaultValue, value);
+    } else {
+      result[key] = deepClone(value);
+    }
+  }
+  return result;
+}
+
+function pickPageSections(
+  page: ActivePage,
+  state: ReturnType<typeof createInitialState>,
+  includeQuiz: boolean,
+): Record<string, unknown> {
+  const source = state as unknown as Record<string, unknown>;
+  const keys = new Set<string>([...SHARED_SECTION_KEYS, ...(PAGE_SECTION_KEYS[page] || [])]);
+  if (includeQuiz) {
+    keys.add('quiz');
+  }
+  return Object.fromEntries(
+    Array.from(keys)
+      .filter((key) => key in source)
+      .map((key) => [key, deepClone(source[key])]),
+  );
+}
 
 function startDirtyTracking(): void {
   if (dirtyWatcherStarted) return;
   dirtyWatcherStarted = true;
-  // Detached scope: the editor state is module-level, so the watcher must outlive whichever
-  // component happened to call useWebsiteEditor() first (e.g. a public page).
   effectScope(true).run(() => {
     watch(
       () => [contentState, navSections, customBlocks, sectionBlocks, styleOverrides, themeSettings],
@@ -188,73 +247,20 @@ function markDirty(): void {
 
 function syncStateObjects(
   target: ReturnType<typeof createInitialState>,
+  locale: EditorLocale,
   source?: Record<string, unknown> | null,
 ): void {
   if (!source) return;
-  if (source.header && typeof source.header === 'object')
-    Object.assign(target.header, source.header);
-  if (source.hero && typeof source.hero === 'object') {
-    Object.assign(target.hero, source.hero);
+  const freshDefaults = createFreshLocaleState(locale);
+  const targetRecord = target as unknown as Record<string, Record<string, unknown>>;
+  const defaultsRecord = freshDefaults as unknown as Record<string, Record<string, unknown>>;
 
-    // Apply the new Home hero copy when a saved page still contains the retired default copy.
-    // Custom editor content is intentionally left untouched.
-    if (target.hero.titleHighlight === 'เล่นและเรียนรู้ผ่านการทำจริง') {
-      Object.assign(target.hero, {
-        imageAlt: 'เด็ก ๆ กำลังทดลองเรียนรู้หุ่นยนต์ที่ BotBuilder',
-        titleHighlight: 'คิดเอง',
-        titleRest: 'สร้างเอง\nเขียนเอง\nอธิบายได้',
-        paragraph:
-          'BotBuilder เปลี่ยนการเรียนหุ่นยนต์จาก “ทำตามแบบ” ให้เป็นพื้นที่ที่เด็กได้สร้าง ทดลอง แก้ปัญหา และพัฒนาวิธีคิดของตัวเอง',
-        ctaLabel: 'จองรอบทดลองเรียนฟรี',
-        ctaBangsaen: 'สาขาบางแสน',
-        ctaSriracha: 'สาขาศรีราชา',
-      });
+  for (const key of ALL_CONTENT_SECTION_KEYS) {
+    const incoming = source[key];
+    if (isPlainRecord(incoming) && targetRecord[key] && defaultsRecord[key]) {
+      Object.assign(targetRecord[key], mergeRecordWithDefault(defaultsRecord[key], incoming));
     }
   }
-  if (source.benefits && typeof source.benefits === 'object')
-    Object.assign(target.benefits, source.benefits);
-  if (source.activityFormats && typeof source.activityFormats === 'object')
-    Object.assign(target.activityFormats, source.activityFormats);
-  if (target.activityFormats.heading === 'รูปแบบกิจกรรม') {
-    Object.assign(target.activityFormats, {
-      heading: 'ให้ภาพจริงเล่าแทนคำว่า “เรียนสนุกและสร้างสรรค์”',
-      items: [
-        {
-          image: target.activityFormats.items[0]?.image || '',
-          title: 'Mission-based learning',
-          description: 'มีโจทย์ให้ลงมือและเห็นผลจริง',
-        },
-        {
-          image: target.activityFormats.items[1]?.image || '',
-          title: 'Teacher as coach',
-          description: 'ครูช่วยให้เด็กคิด ไม่ใช่บอกทุกคำตอบ',
-        },
-        {
-          image: target.activityFormats.items[2]?.image || '',
-          title: 'Hands-on',
-          description: 'เด็กต้องจับ สร้าง ปรับ และทดลองด้วยตัวเอง',
-        },
-      ],
-    });
-  }
-  if (source.gallery && typeof source.gallery === 'object')
-    Object.assign(target.gallery, source.gallery);
-  if (source.activityGallery && typeof source.activityGallery === 'object')
-    Object.assign(target.activityGallery, source.activityGallery);
-  if (source.quiz && typeof source.quiz === 'object') Object.assign(target.quiz, source.quiz);
-  if (source.branches && typeof source.branches === 'object')
-    Object.assign(target.branches, source.branches);
-  if (source.cta && typeof source.cta === 'object') Object.assign(target.cta, source.cta);
-  if (source.footer && typeof source.footer === 'object')
-    Object.assign(target.footer, source.footer);
-  if (source.promotionsPage && typeof source.promotionsPage === 'object')
-    Object.assign(target.promotionsPage, source.promotionsPage);
-  if (source.coursesPage && typeof source.coursesPage === 'object')
-    Object.assign(target.coursesPage, source.coursesPage);
-  if (source.resourcesPage && typeof source.resourcesPage === 'object')
-    Object.assign(target.resourcesPage, source.resourcesPage);
-  if (source.aboutPage && typeof source.aboutPage === 'object')
-    Object.assign(target.aboutPage, source.aboutPage);
 }
 
 function applyPageData(
@@ -263,104 +269,171 @@ function applyPageData(
   data: PageDataResponse,
   initialSections: SectionNavItem[],
 ): void {
+  if (typeof data.version === 'number') {
+    lastSyncedVersion.value = data.version;
+  }
+
   if (data.sections) {
-    syncStateObjects(contentStateMap[targetLocale], data.sections);
+    syncStateObjects(contentStateMap[targetLocale], targetLocale, data.sections);
     if (editorLocale.value === targetLocale) {
       syncActiveContentToTarget(contentStateMap[targetLocale]);
     }
   }
-  if (data.customBlocks && Array.isArray(data.customBlocks)) {
-    customBlocks.splice(0, customBlocks.length, ...data.customBlocks);
+
+  if (Array.isArray(data.customBlocks)) {
+    customBlocks.splice(0, customBlocks.length, ...deepClone(data.customBlocks));
+  } else {
+    customBlocks.splice(0, customBlocks.length);
   }
-  if (data.navSections && Array.isArray(data.navSections) && data.navSections.length > 0) {
+
+  if (Array.isArray(data.navSections) && data.navSections.length > 0) {
     const customIds = new Set(customBlocks.map((block) => block.id));
     navSections.splice(
       0,
       navSections.length,
-      ...data.navSections.filter(
-        (section) =>
-          !RETIRED_SECTION_IDS.has(section.id) &&
-          // Drop orphaned custom entries whose content no longer exists.
-          (!section.isCustomPage || customIds.has(section.id)),
-      ),
+      ...data.navSections
+        .filter(
+          (section) =>
+            !RETIRED_SECTION_IDS.has(section.id) &&
+            (!section.isCustomPage || customIds.has(section.id)),
+        )
+        .map((section) => ({ ...section })),
     );
-    // Existing saved navigation predates newer built-in landing sections.
-    // Keep the editor's saved order, while making those sections visible after an upgrade.
     const existingIds = new Set(navSections.map((section) => section.id));
     const missingSections = initialSections.filter((section) => !existingIds.has(section.id));
-    if (missingSections.length) {
+    if (missingSections.length > 0) {
       const footerIndex = navSections.findIndex((section) => section.id === 'footer');
       navSections.splice(footerIndex < 0 ? navSections.length : footerIndex, 0, ...missingSections);
+      applyHomeNavigationPolicy(
+        targetPage,
+        navSections,
+        new Set(missingSections.map((section) => section.id)),
+      );
     }
+  } else {
+    navSections.splice(0, navSections.length, ...initialSections);
     applyHomeNavigationPolicy(targetPage, navSections);
   }
+
   if (data.themeSettings) {
     Object.assign(themeSettings, data.themeSettings);
   }
-  if (data.sectionBlocks && Array.isArray(data.sectionBlocks)) {
-    sectionBlocks.splice(0, sectionBlocks.length, ...data.sectionBlocks);
+
+  if (Array.isArray(data.sectionBlocks)) {
+    sectionBlocks.splice(0, sectionBlocks.length, ...deepClone(data.sectionBlocks));
+  } else {
+    sectionBlocks.splice(0, sectionBlocks.length);
   }
+
+  clearStyleOverrides();
   if (data.styleOverrides && typeof data.styleOverrides === 'object') {
-    clearStyleOverrides();
-    Object.assign(styleOverrides, data.styleOverrides);
+    Object.assign(styleOverrides, deepClone(data.styleOverrides));
   }
-  if (data.inlineDomStates && Array.isArray(data.inlineDomStates)) {
-    setTimeout(() => {
-      window.dispatchEvent(
-        new CustomEvent('editor-state-restored', {
-          detail: { inlineDomStates: data.inlineDomStates },
-        }),
-      );
-    }, 100);
+}
+
+function applyCleanFallback(targetPage: ActivePage, targetLocale: EditorLocale): void {
+  const freshState = createFreshLocaleState(targetLocale);
+  const targetRecord = contentStateMap[targetLocale] as unknown as Record<
+    string,
+    Record<string, unknown>
+  >;
+  const freshRecord = freshState as unknown as Record<string, Record<string, unknown>>;
+  const keysToReset = [...SHARED_SECTION_KEYS, ...(PAGE_SECTION_KEYS[targetPage] || [])];
+
+  for (const key of keysToReset) {
+    if (targetRecord[key] && freshRecord[key]) {
+      Object.assign(targetRecord[key], deepClone(freshRecord[key]));
+    }
   }
+
+  syncActiveContentToTarget(contentStateMap[targetLocale]);
+  const fallbackNav = getFallbackNavSections(targetPage, targetLocale);
+  navSections.splice(0, navSections.length, ...fallbackNav);
+  applyHomeNavigationPolicy(targetPage, navSections);
+  customBlocks.splice(0, customBlocks.length);
+  sectionBlocks.splice(0, sectionBlocks.length);
+  clearPageStyleOverrides(false);
 }
 
 export function useWebsiteEditor() {
   startDirtyTracking();
 
-  const fetchPageData = async (pageName?: string, locale?: string): Promise<void> => {
+  const fetchPageData = async (
+    pageName?: string,
+    locale?: string,
+    options?: { silent?: boolean },
+  ): Promise<void> => {
     const targetPage: ActivePage = (pageName as ActivePage) || activePage.value || 'home';
     const targetLocale = (locale || editorLocale.value || 'th-TH') as EditorLocale;
-    isLoading.value = true;
+    const isPageSwitch = activePage.value !== targetPage;
+    const silent = Boolean(options?.silent);
+
+    activeFetchController?.abort();
+    const controller = new AbortController();
+    activeFetchController = controller;
+    const requestId = ++fetchSequence;
+
+    if (!silent) {
+      isLoading.value = true;
+    }
     error.value = null;
     dirtyTrackingSuspended++;
 
     try {
-      if (activePage.value !== targetPage) {
+      if (isPageSwitch) {
         activePage.value = targetPage;
+        const initialSections = getFallbackNavSections(targetPage, targetLocale);
+        navSections.splice(0, navSections.length, ...initialSections);
+        applyHomeNavigationPolicy(targetPage, navSections);
+        customBlocks.splice(0, customBlocks.length);
+        sectionBlocks.splice(0, sectionBlocks.length);
+        clearPageStyleOverrides(true);
       }
+
       const initialSections = getFallbackNavSections(targetPage, targetLocale);
-      navSections.splice(0, navSections.length, ...initialSections);
-      applyHomeNavigationPolicy(targetPage, navSections);
-      syncActiveContentToTarget(contentStateMap[targetLocale]);
-      // Page-scoped data must not leak from the previously opened page into this one,
-      // otherwise it would be saved under the wrong page.
-      customBlocks.splice(0, customBlocks.length);
-      sectionBlocks.splice(0, sectionBlocks.length);
-      clearPageStyleOverrides(true);
 
       try {
-        const data = await pageSectionsApiService.getPageData(targetPage, targetLocale);
+        const data = await pageSectionsApiService.getPageData(
+          targetPage,
+          targetLocale,
+          controller.signal,
+        );
+        if (requestId !== fetchSequence) return;
+        isUsingFallback.value = false;
         applyPageData(targetPage, targetLocale, data, initialSections);
       } catch (err: unknown) {
+        if (
+          axios.isCancel(err) ||
+          (err instanceof DOMException && err.name === 'AbortError') ||
+          requestId !== fetchSequence
+        ) {
+          return;
+        }
+        isUsingFallback.value = true;
         error.value =
           err instanceof Error ? err.message : 'Database unavailable, using fallback mock';
-        const fallback = getFallbackNavSections(targetPage, targetLocale);
-        navSections.splice(0, navSections.length, ...fallback);
-        syncActiveContentToTarget(contentStateMap[targetLocale]);
+        applyCleanFallback(targetPage, targetLocale);
       }
     } finally {
-      clearHistory();
-      isLoading.value = false;
-      // Let the deep watcher see the programmatic changes before tracking resumes.
-      await nextTick();
-      dirtyTrackingSuspended--;
-      isDirty.value = false;
-      window.dispatchEvent(
-        new CustomEvent(APP_CONTENT_READY_EVENT, {
-          detail: { pageName: targetPage, locale: targetLocale },
-        }),
-      );
+      if (requestId === fetchSequence) {
+        if (!silent) {
+          clearHistory();
+          isLoading.value = false;
+        }
+        await nextTick();
+        dirtyTrackingSuspended = Math.max(0, dirtyTrackingSuspended - 1);
+        if (!silent) {
+          isDirty.value = false;
+          hasQuizChanges.value = false;
+        }
+        window.dispatchEvent(
+          new CustomEvent(APP_CONTENT_READY_EVENT, {
+            detail: { pageName: targetPage, locale: targetLocale },
+          }),
+        );
+      } else {
+        dirtyTrackingSuspended = Math.max(0, dirtyTrackingSuspended - 1);
+      }
     }
   };
 
@@ -372,12 +445,17 @@ export function useWebsiteEditor() {
     try {
       localStorage.setItem('botbuilder-locale', newLocale);
     } catch {
-      // Storage can be unavailable (private mode); the locale still applies for this session.
+      void 0;
     }
     await fetchPageData(activePage.value, newLocale);
   };
 
   const saveToBackend = async (): Promise<boolean> => {
+    if (isUsingFallback.value) {
+      error.value = 'ไม่สามารถบันทึกได้ขณะฐานข้อมูลไม่พร้อมใช้งาน';
+      return false;
+    }
+
     saveCurrentStateToMap();
     isSaving.value = true;
     error.value = null;
@@ -385,23 +463,30 @@ export function useWebsiteEditor() {
     const locale = editorLocale.value;
 
     try {
-      await pageSectionsApiService.bulkSave({
+      const saved = await pageSectionsApiService.bulkSave({
         pageName,
         locale,
-        sections: pickPageSections(pageName, contentStateMap[locale]),
+        sections: pickPageSections(pageName, contentStateMap[locale], hasQuizChanges.value),
         navSections,
         themeSettings,
         customBlocks,
         sectionBlocks,
-        inlineDomStates: captureInlineDomStates(),
         styleOverrides,
       });
+
+      if (typeof saved.version === 'number') {
+        lastSyncedVersion.value = saved.version;
+      }
+
       isDirty.value = false;
+      hasQuizChanges.value = false;
 
       liveSyncChannel?.postMessage({
         type: 'content-saved',
         pageName,
         locale,
+        sharedUpdated: true,
+        version: saved.version ?? Date.now(),
         timestamp: Date.now(),
       });
 
@@ -420,24 +505,15 @@ export function useWebsiteEditor() {
     }
   };
 
-  /** Restores the current page (in the current language) to its default content. */
   const resetAll = (): void => {
     saveHistorySnapshot();
-    const freshTh = createInitialState();
-    const freshEn = createInitialEnState();
-    syncStateObjects(contentStateMap['th-TH'], freshTh);
-    syncStateObjects(contentStateMap['en-US'], freshEn);
-    syncActiveContentToTarget(contentStateMap[editorLocale.value]);
-    customBlocks.splice(0, customBlocks.length);
-    sectionBlocks.splice(0, sectionBlocks.length);
-    clearStyleOverrides();
-    setActivePage(activePage.value);
-    applyHomeNavigationPolicy(activePage.value, navSections);
+    const page = activePage.value;
+    const locale = editorLocale.value;
+    applyCleanFallback(page, locale);
     themeSettings.primaryColor = '#c00000';
     themeSettings.accentColor = '#1c871e';
     activeSectionId.value = '';
     selectedBlockId.value = '';
-    window.dispatchEvent(new CustomEvent('editor-state-reset'));
     markDirty();
   };
 
@@ -446,7 +522,9 @@ export function useWebsiteEditor() {
     await fetchPageData(page, editorLocale.value);
   };
 
-  const visibleNavSections = computed(() => navSections.filter((section) => !section.hidden));
+  const visibleNavSections = computed((): SectionNavItem[] =>
+    navSections.filter((section) => !section.hidden),
+  );
 
   const toggleMobileNav = (): void => {
     isMobileNavOpen.value = !isMobileNavOpen.value;
@@ -456,15 +534,22 @@ export function useWebsiteEditor() {
     isMobileNavOpen,
     toggleMobileNav,
     activePage,
+    pageRouteMap: PAGE_ROUTE_MAP,
     setActivePage: selectActivePage,
     header: contentState.header,
     hero: contentState.hero,
     benefits: contentState.benefits,
     activityFormats: contentState.activityFormats,
+    courseMatcher: contentState.courseMatcher,
+    learningMethod: contentState.learningMethod,
+    studentProjects: contentState.studentProjects,
+    parentProof: contentState.parentProof,
+    discoveryClass: contentState.discoveryClass,
     gallery: contentState.gallery,
     activityGallery: contentState.activityGallery,
     quiz: contentState.quiz,
     branches: contentState.branches,
+    faq: contentState.faq,
     cta: contentState.cta,
     footer: contentState.footer,
     promotionsPage: contentState.promotionsPage,
@@ -493,6 +578,9 @@ export function useWebsiteEditor() {
     ghostBlockType,
     isLoading,
     isSaving,
+    isUsingFallback,
+    lastSyncedVersion,
+    hasQuizChanges,
     isDirty,
     markDirty,
     error,

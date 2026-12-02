@@ -55,10 +55,17 @@ function placeSectionBefore(
   }
 }
 
-export function applyHomeNavigationPolicy(page: ActivePage, sections: SectionNavItem[]): void {
+export function applyHomeNavigationPolicy(
+  page: ActivePage,
+  sections: SectionNavItem[],
+  onlySectionIds?: Set<string>,
+): void {
   if (page !== 'home') return;
 
   HOME_SECTION_PLACEMENT_RULES.forEach((rule) => {
+    if (onlySectionIds && !onlySectionIds.has(rule.sectionId)) {
+      return;
+    }
     if ('afterSectionId' in rule) {
       placeSectionAfter(sections, rule.sectionId, rule.afterSectionId);
       return;

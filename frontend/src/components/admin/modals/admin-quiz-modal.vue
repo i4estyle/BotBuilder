@@ -59,12 +59,13 @@
                 dense
                 placeholder="พิมพ์โจทย์คำถาม..."
                 class="admin-quiz-input"
+                @update:model-value="markQuizEdited"
               />
             </div>
 
             <div class="admin-quiz-options-grid">
               <div
-                v-for="(optText, oIdx) in qItem.options"
+                v-for="(_optText, oIdx) in qItem.options"
                 :key="oIdx"
                 class="admin-quiz-option-input-wrap"
               >
@@ -75,6 +76,7 @@
                   dense
                   :placeholder="`ตัวเลือก ${['A', 'B', 'C', 'D'][oIdx]}`"
                   class="admin-quiz-input"
+                  @update:model-value="markQuizEdited"
                 />
               </div>
             </div>
@@ -89,6 +91,7 @@
                 outlined
                 dense
                 class="admin-quiz-select"
+                @update:model-value="markQuizEdited"
               />
             </div>
           </div>
@@ -106,10 +109,11 @@
         <button
           type="button"
           class="admin-quiz-footer-btn admin-quiz-footer-btn--save"
+          :disabled="isSaving || isUsingFallback"
           @click="saveQuizModal"
         >
           <q-icon name="check" size="18px" />
-          <span>บันทึกข้อสอบ</span>
+          <span>{{ isSaving ? 'กำลังบันทึก...' : 'บันทึกข้อสอบ' }}</span>
         </button>
       </div>
     </div>
@@ -129,7 +133,16 @@ const emit = defineEmits<{
   (e: 'update:modelValue', val: boolean): void;
 }>();
 
-const { quiz: quizData, editorLocale, saveHistorySnapshot } = useWebsiteEditor();
+const {
+  quiz: quizData,
+  editorLocale,
+  saveHistorySnapshot,
+  hasQuizChanges,
+  isSaving,
+  isUsingFallback,
+  saveToBackend,
+  markDirty,
+} = useWebsiteEditor();
 
 const quizModalBodyRef = ref<HTMLElement | null>(null);
 const correctOptions = [
@@ -139,6 +152,11 @@ const correctOptions = [
   { label: 'ตัวเลือก D', value: 3 },
 ];
 
+function markQuizEdited(): void {
+  hasQuizChanges.value = true;
+  markDirty();
+}
+
 async function addQuizQuestionItem(): Promise<void> {
   saveHistorySnapshot();
   quizData.questions.push({
@@ -146,6 +164,7 @@ async function addQuizQuestionItem(): Promise<void> {
     options: ['ตัวเลือก A', 'ตัวเลือก B', 'ตัวเลือก C', 'ตัวเลือก D'],
     correctIndex: 0,
   });
+  markQuizEdited();
   await nextTick();
   if (quizModalBodyRef.value) {
     const cards = quizModalBodyRef.value.querySelectorAll<HTMLElement>('.admin-quiz-qcard');
@@ -169,16 +188,28 @@ function removeQuizQuestionItem(index: number): void {
   if (quizData.questions.length > 1) {
     saveHistorySnapshot();
     quizData.questions.splice(index, 1);
+    markQuizEdited();
   }
 }
 
-function saveQuizModal(): void {
-  emit('update:modelValue', false);
-  Notify.create({
-    type: 'positive',
-    message: 'บันทึกชุดข้อสอบ Quiz เรียบร้อยแล้ว',
-    position: 'top',
-    timeout: 2000,
-  });
+async function saveQuizModal(): Promise<void> {
+  hasQuizChanges.value = true;
+  const ok = await saveToBackend();
+  if (ok) {
+    emit('update:modelValue', false);
+    Notify.create({
+      type: 'positive',
+      message: 'บันทึกชุดข้อสอบ Quiz ขึ้นระบบเรียบร้อยแล้ว',
+      position: 'top',
+      timeout: 2000,
+    });
+  } else {
+    Notify.create({
+      type: 'negative',
+      message: 'ไม่สามารถบันทึกชุดข้อสอบได้ กรุณาลองใหม่อีกครั้ง',
+      position: 'top',
+      timeout: 2500,
+    });
+  }
 }
 </script>

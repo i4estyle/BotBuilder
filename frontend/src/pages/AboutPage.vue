@@ -1,99 +1,14 @@
 <template>
   <q-page class="landing-page about-page">
     <main>
-      <template v-for="item in visibleNavSections" :key="item.id">
-        <SiteHeader v-if="item.id === 'header'" />
-        <section v-else-if="item.id === 'aboutHero'" style="position: relative">
-          <PageHero
-            :eyebrow="aboutPageData.eyebrow"
-            :title="aboutPageData.title"
-            :eyebrow-style="getStyleOverride('aboutPage.eyebrow')"
-            :title-style="getStyleOverride('aboutPage.title')"
-          >
-            <p :style="getStyleOverride('aboutPage.intro')">{{ aboutPageData.intro }}</p>
-          </PageHero>
-          <AdminSectionBlockLayer section-id="aboutHero" />
-        </section>
-        <section v-else-if="item.id === 'aboutMission'" class="section section--muted about-grid">
-          <div>
-            <SectionHeading
-              :title="aboutPageData.missionHeading"
-              :centered="false"
-              :style="getStyleOverride('aboutPage.missionHeading')"
-            />
-            <p :style="getStyleOverride('aboutPage.missionText')">
-              {{ aboutPageData.missionText }}
-            </p>
-          </div>
-          <img
-            :src="resolveAssetUrl(aboutPageData.image)"
-            :alt="aboutPageData.imageAlt"
-            width="1280"
-            height="1581"
-            loading="lazy"
-            decoding="async"
-            :style="getStyleOverride('aboutPage.image')"
-          />
-          <AdminSectionBlockLayer section-id="aboutMission" />
-        </section>
-        <CustomSection
-          v-else-if="item.isCustomPage && getCustomBlock(item.id)"
-          :id="item.id"
-          :block="getCustomBlock(item.id)!"
-          data-reveal
-        >
-          <AdminSectionBlockLayer :section-id="item.id" />
-        </CustomSection>
-        <SiteFooter v-else-if="item.id === 'footer'" />
-      </template>
+      <PageSectionRenderer />
     </main>
   </q-page>
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, watch } from 'vue';
-import PageHero from '@/components/landing/PageHero.vue';
-import SectionHeading from '@/components/landing/SectionHeading.vue';
-import SiteFooter from '@/components/landing/SiteFooter.vue';
-import SiteHeader from '@/components/landing/SiteHeader.vue';
-import CustomSection from '@/components/landing/CustomSection.vue';
-import AdminSectionBlockLayer from '@/components/admin/sections/common/admin-section-block-layer.vue';
-import { useWebsiteEditor } from '@/composables/use-website-editor';
-import { resolveAssetUrl } from '@/utils/asset-helper';
+import PageSectionRenderer from '@/components/landing/page-section-renderer.vue';
+import { usePublicPageSync } from '@/composables/use-public-page-sync';
 
-const {
-  aboutPage: aboutPageData,
-  customBlocks,
-  visibleNavSections,
-  editorLocale,
-  fetchPageData,
-  getStyleOverride,
-} = useWebsiteEditor();
-
-function getCustomBlock(id: string) {
-  return customBlocks.find((b) => b.id === id);
-}
-
-let liveSyncChannel: BroadcastChannel | null = null;
-
-onMounted(async () => {
-  await fetchPageData('about', editorLocale.value);
-
-  if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
-    liveSyncChannel = new BroadcastChannel('botbuilder-live-sync');
-    liveSyncChannel.onmessage = async (ev) => {
-      if (ev.data?.type === 'content-saved') {
-        await fetchPageData('about', editorLocale.value);
-      }
-    };
-  }
-});
-
-watch(editorLocale, async (newLoc) => {
-  await fetchPageData('about', newLoc);
-});
-
-onBeforeUnmount(() => {
-  liveSyncChannel?.close();
-});
+usePublicPageSync('about');
 </script>

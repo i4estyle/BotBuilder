@@ -2,6 +2,26 @@
   <q-page class="admin-page">
     <AdminEditorToolbar />
 
+    <q-banner v-if="isUsingFallback" dense class="bg-amber-2 text-amber-10 q-px-md">
+      <template #avatar>
+        <q-icon name="cloud_off" color="amber-10" />
+      </template>
+      ไม่สามารถเชื่อมต่อฐานข้อมูลได้ในขณะนี้ ระบบกำลังแสดงข้อมูลตัวอย่าง (Mock)
+      และปิดการบันทึกชั่วคราวเพื่อป้องกันการเขียนทับข้อมูลจริง
+      <template #action>
+        <q-btn
+          flat
+          dense
+          no-caps
+          color="amber-10"
+          icon="refresh"
+          label="ลองเชื่อมต่อใหม่"
+          :loading="isLoading"
+          @click="retryConnection"
+        />
+      </template>
+    </q-banner>
+
     <AdminEditSectionModal
       v-model="showEditSectionModal"
       :editing-section="editingSection"
@@ -62,6 +82,7 @@ const {
   activePage,
   editorLocale,
   isLoading,
+  isUsingFallback,
   isMobileNavOpen,
   toggleMobileNav,
   editMode,
@@ -85,6 +106,10 @@ function openQuizModal(): void {
   showQuizModal.value = true;
 }
 
+async function retryConnection(): Promise<void> {
+  await fetchPageData(activePage.value, editorLocale.value);
+}
+
 function handleEscape(e: KeyboardEvent): void {
   if (e.key === 'Escape') {
     if (isMobileNavOpen.value) {
@@ -99,7 +124,6 @@ function handleEscape(e: KeyboardEvent): void {
 function handleBeforeUnload(e: BeforeUnloadEvent): void {
   if (!isDirty.value) return;
   e.preventDefault();
-  // Required by some browsers to show the native "leave site?" prompt.
   e.returnValue = '';
 }
 
@@ -118,7 +142,6 @@ onMounted(async () => {
 onUnmounted(() => {
   window.removeEventListener('keydown', handleEscape);
   window.removeEventListener('beforeunload', handleBeforeUnload);
-  // The public site shares this state; leave it read-only and clean.
   editMode.value = 'view';
   isDirty.value = false;
   activeSectionId.value = '';

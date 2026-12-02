@@ -1,4 +1,4 @@
-import { computed, nextTick } from 'vue';
+import { computed } from 'vue';
 import {
   contentState,
   activePage,
@@ -10,77 +10,42 @@ import {
   maxHistory,
 } from './state';
 import { styleOverrides } from './style-overrides';
-import type { InlineDomState } from './types';
 
-const inlineEditableSelector =
-  '.admin-inline-editable, .admin-image-hover-trigger, .admin-icon-clickable';
-
-export function getInlineEditableElements(): HTMLElement[] {
-  if (typeof document === 'undefined') return [];
-  return Array.from(
-    document.querySelectorAll<HTMLElement>(`.admin-preview-container ${inlineEditableSelector}`),
-  );
-}
-
-/** Section id of the preview section that contains an inline-editable element. */
-export function getInlineSectionId(el: HTMLElement): string {
-  return el.closest<HTMLElement>('[id^="preview-section-"]')?.id || '';
-}
-
-export function captureInlineDomStates(): InlineDomState[] {
-  const localCounters = new Map<string, number>();
-
-  return getInlineEditableElements().map((el, index) => {
-    const img = el.querySelector<HTMLImageElement>('img') || (el as HTMLImageElement);
-    const qIcon = el.querySelector<HTMLElement>('.q-icon') || el;
-    // Keyed by section so that adding, removing or reordering sections does not
-    // shift saved states onto the wrong elements.
-    const sectionId = getInlineSectionId(el);
-    const localIndex = localCounters.get(sectionId) ?? 0;
-    localCounters.set(sectionId, localIndex + 1);
-
-    return {
-      index,
-      sectionId,
-      localIndex,
-      text: el.isContentEditable ? el.innerText : undefined,
-      imageSrc: img instanceof HTMLImageElement ? img.src : undefined,
-      iconName: qIcon?.getAttribute('name'),
-      display: el.style.display,
-      transform: el.style.transform,
-      width: el.style.width,
-      height: el.style.height,
-      fontSize: el.style.fontSize,
-      color: el.style.color,
-      fontWeight: el.style.fontWeight,
-      fontStyle: el.style.fontStyle,
-    };
-  });
-}
+const SECTION_KEYS = [
+  'header',
+  'hero',
+  'benefits',
+  'activityFormats',
+  'courseMatcher',
+  'learningMethod',
+  'studentProjects',
+  'parentProof',
+  'discoveryClass',
+  'gallery',
+  'activityGallery',
+  'quiz',
+  'branches',
+  'faq',
+  'cta',
+  'footer',
+  'promotionsPage',
+  'coursesPage',
+  'resourcesPage',
+  'aboutPage',
+] as const;
 
 export function getFullSnapshotString(): string {
-  return JSON.stringify({
+  const payload: Record<string, unknown> = {
     activePage: activePage.value,
-    header: contentState.header,
-    hero: contentState.hero,
-    benefits: contentState.benefits,
-    activityFormats: contentState.activityFormats,
-    gallery: contentState.gallery,
-    activityGallery: contentState.activityGallery,
-    quiz: contentState.quiz,
-    branches: contentState.branches,
-    cta: contentState.cta,
-    footer: contentState.footer,
-    promotionsPage: contentState.promotionsPage,
-    coursesPage: contentState.coursesPage,
-    resourcesPage: contentState.resourcesPage,
-    aboutPage: contentState.aboutPage,
     customBlocks,
     sectionBlocks,
     navSections,
     styleOverrides,
-    inlineDomStates: captureInlineDomStates(),
-  });
+  };
+  for (const key of SECTION_KEYS) {
+    payload[key] = contentState[key];
+  }
+  return JSON.stringify(payload);
 }
 
 export function clearHistory(): void {
@@ -105,26 +70,18 @@ export function saveHistorySnapshot(): void {
   redoStack.value = [];
 }
 
-export const canUndo = computed(() => historyStack.value.length > 0);
-export const canRedo = computed(() => redoStack.value.length > 0);
+export const canUndo = computed((): boolean => historyStack.value.length > 0);
+export const canRedo = computed((): boolean => redoStack.value.length > 0);
 
-export function applySnapshot(snapshotStr: string): InlineDomState[] {
+export function applySnapshot(snapshotStr: string): void {
   try {
-    const data = JSON.parse(snapshotStr);
-    if (data.header) Object.assign(contentState.header, data.header);
-    if (data.hero) Object.assign(contentState.hero, data.hero);
-    if (data.benefits) Object.assign(contentState.benefits, data.benefits);
-    if (data.activityFormats) Object.assign(contentState.activityFormats, data.activityFormats);
-    if (data.gallery) Object.assign(contentState.gallery, data.gallery);
-    if (data.activityGallery) Object.assign(contentState.activityGallery, data.activityGallery);
-    if (data.quiz) Object.assign(contentState.quiz, data.quiz);
-    if (data.branches) Object.assign(contentState.branches, data.branches);
-    if (data.cta) Object.assign(contentState.cta, data.cta);
-    if (data.footer) Object.assign(contentState.footer, data.footer);
-    if (data.promotionsPage) Object.assign(contentState.promotionsPage, data.promotionsPage);
-    if (data.coursesPage) Object.assign(contentState.coursesPage, data.coursesPage);
-    if (data.resourcesPage) Object.assign(contentState.resourcesPage, data.resourcesPage);
-    if (data.aboutPage) Object.assign(contentState.aboutPage, data.aboutPage);
+    const data = JSON.parse(snapshotStr) as Record<string, unknown>;
+    for (const key of SECTION_KEYS) {
+      const val = data[key];
+      if (val && typeof val === 'object') {
+        Object.assign(contentState[key], val);
+      }
+    }
     if (Array.isArray(data.customBlocks)) {
       customBlocks.splice(0, customBlocks.length, ...data.customBlocks);
     }
@@ -138,11 +95,11 @@ export function applySnapshot(snapshotStr: string): InlineDomState[] {
       for (const key of Object.keys(styleOverrides)) delete styleOverrides[key];
       Object.assign(styleOverrides, data.styleOverrides);
     }
-    activePage.value = data.activePage || activePage.value;
-    return Array.isArray(data.inlineDomStates) ? data.inlineDomStates : [];
+    if (typeof data.activePage === 'string') {
+      activePage.value = data.activePage as typeof activePage.value;
+    }
   } catch (err) {
     console.error('Failed to parse snapshot:', err);
-    return [];
   }
 }
 
@@ -153,12 +110,7 @@ export function undo(): void {
 
   const prev = historyStack.value.pop();
   if (prev) {
-    const inlineDomStates = applySnapshot(prev);
-    void nextTick(() => {
-      window.dispatchEvent(
-        new CustomEvent('editor-state-restored', { detail: { inlineDomStates } }),
-      );
-    });
+    applySnapshot(prev);
   }
 }
 
@@ -169,11 +121,6 @@ export function redo(): void {
 
   const next = redoStack.value.pop();
   if (next) {
-    const inlineDomStates = applySnapshot(next);
-    void nextTick(() => {
-      window.dispatchEvent(
-        new CustomEvent('editor-state-restored', { detail: { inlineDomStates } }),
-      );
-    });
+    applySnapshot(next);
   }
 }

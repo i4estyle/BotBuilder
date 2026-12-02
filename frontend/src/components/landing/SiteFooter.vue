@@ -1,43 +1,136 @@
 <template>
-  <footer class="site-footer">
+  <footer
+    :id="editable ? 'preview-section-footer' : undefined"
+    class="site-footer"
+    :class="{
+      'admin-preview-section': editable,
+      'admin-preview-section--active': editable && isActive,
+    }"
+    @click="editable && $emit('select', 'footer')"
+  >
     <div class="site-footer__brand">
-      <h2 :style="getStyleOverride('footer.brandTitle')">
+      <h2
+        data-style-key="footer.brandTitle"
+        :contenteditable="editable || undefined"
+        :class="{ 'admin-inline-editable': editable }"
+        :style="getStyleOverride('footer.brandTitle')"
+        @blur="editable && onTextChange($event, (val) => (footerData.brandTitle = val))"
+      >
         {{ footerData.brandTitle || 'BOTBUILDER THAILAND' }}
       </h2>
-      <p :style="getStyleOverride('footer.brandText')">
-        {{
-          footerData.brandText ||
-          'สถาบันต่อหุ่นยนต์และโรงเรียนสอนเขียนโค้ดสำหรับเด็ก ที่เชื่อว่าการเรียนรู้ที่ดีที่สุดคือการสร้างสรรค์ด้วยมือของตัวเอง'
-        }}
+      <p
+        data-style-key="footer.brandText"
+        :contenteditable="editable || undefined"
+        :class="{ 'admin-inline-editable': editable }"
+        :style="getStyleOverride('footer.brandText')"
+        @blur="editable && onTextChange($event, (val) => (footerData.brandText = val))"
+      >
+        {{ footerData.brandText }}
       </p>
     </div>
+
     <div>
-      <h3 :style="getStyleOverride('footer.quickLinks')">
+      <h3
+        data-style-key="footer.quickLinks"
+        :contenteditable="editable || undefined"
+        :class="{ 'admin-inline-editable': editable }"
+        :style="getStyleOverride('footer.quickLinks')"
+        @blur="editable && onTextChange($event, (val) => (footerData.quickLinks = val))"
+      >
         {{ footerData.quickLinks || 'ลิงก์ด่วน' }}
       </h3>
-      <RouterLink to="/courses" :style="getStyleOverride('footer.courses')">{{
-        footerData.courses || 'คอร์สเรียน'
-      }}</RouterLink>
-      <RouterLink to="/bangsaen">สาขาบางแสน ชลบุรี</RouterLink>
-      <RouterLink to="/sriracha">สาขาศรีราชา ชลบุรี</RouterLink>
-      <RouterLink to="/about-us" :style="getStyleOverride('footer.aboutUs')">{{
-        footerData.aboutUs || 'เกี่ยวกับเรา'
-      }}</RouterLink>
-      <RouterLink to="/resources" :style="getStyleOverride('footer.resources')">{{
-        footerData.resources || 'คลังความรู้'
-      }}</RouterLink>
+      <template v-if="editable">
+        <a
+          v-for="link in quickLinkItems"
+          :key="link.key"
+          href="javascript:void(0)"
+          :data-style-key="`footer.${link.key}`"
+          contenteditable="true"
+          class="admin-inline-editable"
+          :style="getStyleOverride(`footer.${link.key}`)"
+          @click.prevent
+          @blur="(e) => onTextChange(e, (val) => (footerData[link.key] = val))"
+          >{{ footerData[link.key] || link.fallback }}</a
+        >
+      </template>
+      <template v-else>
+        <RouterLink
+          v-for="link in quickLinkItems"
+          :key="link.key"
+          :to="link.to"
+          :style="getStyleOverride(`footer.${link.key}`)"
+          >{{ footerData[link.key] || link.fallback }}</RouterLink
+        >
+      </template>
     </div>
+
     <div>
-      <h3 :style="getStyleOverride('footer.support')">{{ footerData.support || 'ช่วยเหลือ' }}</h3>
-      <RouterLink to="/promotions" :style="getStyleOverride('footer.promotion')">{{
-        footerData.promotion || 'โปรโมชั่น'
-      }}</RouterLink>
-      <a href="https://line.me/R/ti/p/@botbuilderthailand" target="_blank" rel="noopener noreferrer"
-        >LINE OA: @botbuilderthailand</a
+      <h3
+        data-style-key="footer.support"
+        :contenteditable="editable || undefined"
+        :class="{ 'admin-inline-editable': editable }"
+        :style="getStyleOverride('footer.support')"
+        @blur="editable && onTextChange($event, (val) => (footerData.support = val))"
       >
-      <RouterLink to="/privacy-policy">นโยบายความเป็นส่วนตัว</RouterLink>
+        {{ footerData.support || 'ช่วยเหลือ' }}
+      </h3>
+      <template v-if="editable">
+        <a
+          href="javascript:void(0)"
+          data-style-key="footer.promotion"
+          contenteditable="true"
+          class="admin-inline-editable"
+          :style="getStyleOverride('footer.promotion')"
+          @click.prevent
+          @blur="(e) => onTextChange(e, (val) => (footerData.promotion = val))"
+          >{{ footerData.promotion || 'โปรโมชั่น' }}</a
+        >
+        <a
+          href="javascript:void(0)"
+          data-style-key="footer.lineLabel"
+          contenteditable="true"
+          class="admin-inline-editable"
+          :style="getStyleOverride('footer.lineLabel')"
+          @click.prevent
+          @blur="(e) => onTextChange(e, (val) => (footerData.lineLabel = val))"
+          >{{ footerData.lineLabel || 'LINE OA: @botbuilderthailand' }}</a
+        >
+        <a
+          href="javascript:void(0)"
+          data-style-key="footer.privacyLabel"
+          contenteditable="true"
+          class="admin-inline-editable"
+          :style="getStyleOverride('footer.privacyLabel')"
+          @click.prevent
+          @blur="(e) => onTextChange(e, (val) => (footerData.privacyLabel = val))"
+          >{{ footerData.privacyLabel || 'นโยบายความเป็นส่วนตัว' }}</a
+        >
+      </template>
+      <template v-else>
+        <RouterLink to="/promotions" :style="getStyleOverride('footer.promotion')">{{
+          footerData.promotion || 'โปรโมชั่น'
+        }}</RouterLink>
+        <a
+          href="https://line.me/R/ti/p/@botbuilderthailand"
+          target="_blank"
+          rel="noopener noreferrer"
+          :style="getStyleOverride('footer.lineLabel')"
+          >{{ footerData.lineLabel || 'LINE OA: @botbuilderthailand' }}</a
+        >
+        <RouterLink to="/privacy-policy" :style="getStyleOverride('footer.privacyLabel')">{{
+          footerData.privacyLabel || 'นโยบายความเป็นส่วนตัว'
+        }}</RouterLink>
+      </template>
     </div>
-    <p class="site-footer__copyright" :style="getStyleOverride('footer.copyright')">
+
+    <p
+      data-style-key="footer.copyright"
+      :contenteditable="editable || undefined"
+      class="site-footer__copyright"
+      :class="{ 'admin-inline-editable': editable }"
+      :style="getStyleOverride('footer.copyright')"
+      @blur="editable && onTextChange($event, (val) => (footerData.copyright = val))"
+    >
       {{ footerData.copyright || '© 2026 BotBuilder Thailand. All rights reserved.' }}
     </p>
     <AdminSectionBlockLayer section-id="footer" />
@@ -47,7 +140,28 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router';
 import AdminSectionBlockLayer from '@/components/admin/sections/common/admin-section-block-layer.vue';
-import { useWebsiteEditor } from '@/composables/use-website-editor';
+import { useWebsiteEditor, type FooterState } from '@/composables/use-website-editor';
+import { onTextChange } from '@/utils/admin-helpers';
+
+withDefaults(
+  defineProps<{
+    editable?: boolean;
+    isActive?: boolean;
+  }>(),
+  { editable: false, isActive: false },
+);
+
+defineEmits<{
+  (e: 'select', id: string): void;
+}>();
+
+const quickLinkItems: Array<{ key: keyof FooterState; to: string; fallback: string }> = [
+  { key: 'courses', to: '/courses', fallback: 'คอร์สเรียน' },
+  { key: 'bangsaenLabel', to: '/bangsaen', fallback: 'สาขาบางแสน ชลบุรี' },
+  { key: 'srirachaLabel', to: '/sriracha', fallback: 'สาขาศรีราชา ชลบุรี' },
+  { key: 'aboutUs', to: '/about-us', fallback: 'เกี่ยวกับเรา' },
+  { key: 'resources', to: '/resources', fallback: 'คลังความรู้' },
+];
 
 const { footer: footerData, getStyleOverride } = useWebsiteEditor();
 </script>

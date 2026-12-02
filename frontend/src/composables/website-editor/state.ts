@@ -11,17 +11,33 @@ import type {
   ThemeSettings,
 } from './types';
 
+function readStoredLocale(): EditorLocale {
+  if (typeof window === 'undefined') return 'th-TH';
+  try {
+    const stored = window.localStorage.getItem('botbuilder-locale');
+    if (stored === 'en-US' || stored === 'th-TH') return stored;
+  } catch {
+    return 'th-TH';
+  }
+  return 'th-TH';
+}
+
 export const contentStateMap: Record<EditorLocale, ReturnType<typeof createInitialState>> = {
   'th-TH': createInitialState(),
   'en-US': createInitialEnState(),
 };
 
-export const contentState = createInitialState();
-export const editorLocale = ref<EditorLocale>('th-TH');
+const initialLocale = readStoredLocale();
+export const contentState =
+  initialLocale === 'en-US' ? createInitialEnState() : createInitialState();
+export const editorLocale = ref<EditorLocale>(initialLocale);
 export const activePage = ref<ActivePage>('home');
 
 export const isLoading = ref(false);
 export const isSaving = ref(false);
+export const isUsingFallback = ref(false);
+export const lastSyncedVersion = ref<number>(0);
+export const hasQuizChanges = ref(false);
 export const error = ref<string | null>(null);
 
 export const customBlocks = reactive<CustomBlockItem[]>([]);
@@ -31,9 +47,7 @@ export const ghostBlockType = ref<'text' | 'image' | 'icon' | 'shape' | null>(nu
 export const activeSectionId = ref<string>('');
 export const selectedBlockId = ref<string>('');
 export const viewportMode = ref<ViewportMode>('desktop');
-// Public pages share this state, so editing must be opted into by the admin editor page.
 export const editMode = ref<EditMode>('view');
-// True when the editor holds changes that have not been saved to the backend yet.
 export const isDirty = ref(false);
 export const isMobileNavOpen = ref(false);
 

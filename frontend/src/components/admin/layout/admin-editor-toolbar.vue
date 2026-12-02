@@ -20,11 +20,16 @@
         <h1 class="admin-toolbar__title">จัดการเว็บไซต์</h1>
         <span
           class="admin-toolbar__save-state"
-          :class="{ 'admin-toolbar__save-state--dirty': isDirty }"
+          :class="{
+            'admin-toolbar__save-state--dirty': isDirty || isUsingFallback,
+          }"
           role="status"
         >
-          <q-icon :name="isDirty ? 'edit_note' : 'cloud_done'" size="14px" />
-          {{ isDirty ? 'ยังไม่ได้บันทึก' : 'บันทึกแล้ว' }}
+          <q-icon
+            :name="isUsingFallback ? 'cloud_off' : isDirty ? 'edit_note' : 'cloud_done'"
+            size="14px"
+          />
+          {{ isUsingFallback ? 'โหมดออฟไลน์ (Mock)' : isDirty ? 'ยังไม่ได้บันทึก' : 'บันทึกแล้ว' }}
         </span>
       </div>
     </div>
@@ -120,7 +125,7 @@
           flat
           dense
           icon="open_in_new"
-          href="/"
+          :href="livePreviewHref"
           target="_blank"
           class="admin-toolbar__btn admin-toolbar__preview-btn"
           aria-label="Preview live site"
@@ -143,11 +148,13 @@
           label="บันทึกทั้งหมด"
           class="admin-toolbar__commit-btn admin-toolbar__commit-btn--save"
           :loading="isSaving"
-          :disable="isLoading"
+          :disable="isLoading || isUsingFallback"
           no-caps
           @click="handleSaveAll"
         >
-          <q-tooltip>บันทึก (Ctrl+S)</q-tooltip>
+          <q-tooltip>{{
+            isUsingFallback ? 'ไม่สามารถบันทึกขณะฐานข้อมูลไม่พร้อมใช้งาน' : 'บันทึก (Ctrl+S)'
+          }}</q-tooltip>
         </q-btn>
       </div>
     </div>
@@ -155,7 +162,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue';
+import { computed, onMounted, onUnmounted } from 'vue';
 import { Notify, useQuasar } from 'quasar';
 import { useWebsiteEditor, type EditorLocale } from '@/composables/use-website-editor';
 import { useAdminDrawer } from '@/composables/use-admin-drawer';
@@ -165,6 +172,8 @@ const $q = useQuasar();
 const { isDrawerMini, toggleDrawer } = useAdminDrawer();
 
 const {
+  activePage,
+  pageRouteMap,
   viewportMode,
   editorLocale,
   setEditorLocale,
@@ -176,13 +185,15 @@ const {
   saveToBackend,
   isSaving,
   isLoading,
+  isUsingFallback,
   isDirty,
   error,
 } = useWebsiteEditor();
 
+const livePreviewHref = computed((): string => pageRouteMap[activePage.value] || '/');
+
 async function changeEditorLanguage(value: EditorLocale): Promise<void> {
   if (value === editorLocale.value) return;
-  // Each language is loaded and saved separately, so unsaved edits would be lost.
   if (isDirty.value && !(await confirmDiscardChanges())) return;
   await setEditorLocale(value);
 }
@@ -200,8 +211,7 @@ async function handleReset(): Promise<void> {
 }
 
 async function handleSaveAll(): Promise<void> {
-  if (isSaving.value || isLoading.value) return;
-  // Commit any inline text that is still being typed (it is saved on blur).
+  if (isSaving.value || isLoading.value || isUsingFallback.value) return;
   const active = document.activeElement;
   if (active instanceof HTMLElement && active.isContentEditable) active.blur();
   const success = await saveToBackend();
@@ -239,22 +249,21 @@ function isFormField(target: EventTarget | null): boolean {
 
 function handleKeydown(event: KeyboardEvent): void {
   const key = event.key.toLowerCase();
-  // Let text fields (dialog inputs etc.) keep their native undo/redo.
   if ((key === 'z' || key === 'y') && isFormField(event.target)) return;
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b') {
+  if ((event.ctrlKey || event.metaKey) && key === 'b') {
     event.preventDefault();
     toggleDrawer($q.screen.lt.lg);
-  } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+  } else if ((event.ctrlKey || event.metaKey) && key === 's') {
     event.preventDefault();
     void handleSaveAll();
-  } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+  } else if ((event.ctrlKey || event.metaKey) && key === 'z') {
     event.preventDefault();
     if (event.shiftKey) {
       redo();
     } else {
       undo();
     }
-  } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') {
+  } else if ((event.ctrlKey || event.metaKey) && key === 'y') {
     event.preventDefault();
     redo();
   }

@@ -14,8 +14,6 @@ import mapJpegDefault from '@/assets/landing/map.jpeg';
 import inside1JpgDefault from '@/assets/landing/inside1.webp';
 import botBuilder390Default from '@/assets/landing/bot-builder-390.webp';
 
-// Resolve by base asset name so legacy .png/.jpg paths AND old Vite-hashed URLs saved in MySQL
-// (e.g. "/assets/playlearn-CXl3_ofV.png") always map to the current bundled asset across builds.
 const BASENAME_ASSET_MAP: Record<string, string> = {
   intro: heroImageDefault,
   playlearn: starterImageDefault,
@@ -37,6 +35,22 @@ const BASENAME_ASSET_MAP: Record<string, string> = {
 
 const IMAGE_EXT_PATTERN = /\.(png|jpe?g|webp|gif|svg)$/i;
 const VITE_HASH_PATTERN = /^[a-z0-9_-]{6,12}$/i;
+const OWN_HOST_PATTERN =
+  /^(localhost|127\.0\.0\.1|(?:[a-z0-9-]+\.)?botbuilderthailand\.com|[a-z0-9-]+\.vercel\.app|[a-z0-9-]+\.onrender\.com)$/i;
+
+function getBackendBaseUrl(): string {
+  const rawBackendUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+  return rawBackendUrl.replace(/\/$/, '');
+}
+
+function safeDecodePath(rawPath: string): string {
+  const normalized = rawPath.replace(/^\/+/, '/');
+  try {
+    return decodeURIComponent(normalized);
+  } catch {
+    return normalized;
+  }
+}
 
 function resolveBundledLandingAsset(cleanPath: string): string | undefined {
   const fileName = cleanPath.split('/').pop() ?? '';
@@ -59,21 +73,35 @@ function resolveBundledLandingAsset(cleanPath: string): string | undefined {
 
 export function resolveAssetUrl(src: string | undefined | null): string {
   if (!src) return '';
-  if (src.startsWith('data:') || src.startsWith('http://') || src.startsWith('https://')) {
+  if (src.startsWith('data:') || src.startsWith('blob:')) {
     return src;
   }
 
-  let cleanPath: string;
-  try {
-    cleanPath = decodeURIComponent(src.replace(/^\/+/, '/'));
-  } catch {
-    cleanPath = src.replace(/^\/+/, '/');
+  if (src.startsWith('http://') || src.startsWith('https://')) {
+    try {
+      const parsed = new URL(src);
+      const pathname = safeDecodePath(parsed.pathname);
+
+      if (pathname.startsWith('/api/uploads/') || pathname.startsWith('/uploads/')) {
+        return `${getBackendBaseUrl()}${pathname}`;
+      }
+
+      if (OWN_HOST_PATTERN.test(parsed.hostname)) {
+        const bundled = resolveBundledLandingAsset(pathname);
+        if (bundled) {
+          return bundled;
+        }
+      }
+    } catch {
+      return src;
+    }
+    return src;
   }
 
-  if (cleanPath.startsWith('/uploads/')) {
-    const rawBackendUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000';
-    const backendUrl = rawBackendUrl.replace(/\/$/, '');
-    return `${backendUrl}${cleanPath}`;
+  const cleanPath = safeDecodePath(src);
+
+  if (cleanPath.startsWith('/api/uploads/') || cleanPath.startsWith('/uploads/')) {
+    return `${getBackendBaseUrl()}${cleanPath}`;
   }
 
   const bundled = resolveBundledLandingAsset(cleanPath);

@@ -24,7 +24,7 @@
 withDefaults(
   defineProps<{
     variant?: 'red' | 'green' | 'outline';
-    href?: string;
+    href?: string | undefined;
     target?: string;
     disabled?: boolean;
   }>(),

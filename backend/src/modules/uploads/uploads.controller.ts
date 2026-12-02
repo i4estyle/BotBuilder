@@ -1,32 +1,37 @@
 import {
   Controller,
+  Get,
+  Param,
   Post,
+  Req,
+  Res,
   UseGuards,
   UseInterceptors,
   UploadedFile,
   BadRequestException,
 } from '@nestjs/common';
-import { ApiBearerAuth } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { extname, join } from 'path';
-import { existsSync, mkdirSync } from 'fs';
+import { SkipThrottle } from '@nestjs/throttler';
+import { memoryStorage } from 'multer';
+import { extname } from 'path';
+import type { Request, Response } from 'express';
 import 'multer';
 import { UploadsService, UploadResult } from './uploads.service.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 
-const uploadDirectory = join(process.cwd(), 'uploads', 'images');
-
-const ALLOWED_MIME_EXT_MAP: Record<string, string> = {
-  'image/jpeg': '.jpg',
-  'image/jpg': '.jpg',
-  'image/png': '.png',
-  'image/gif': '.gif',
-  'image/webp': '.webp',
-};
+const ALLOWED_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/gif',
+  'image/webp',
+]);
 
 const ALLOWED_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp']);
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 
+@ApiTags('Uploads')
 @Controller('uploads')
 export class UploadsController {
   constructor(private readonly uploadsService: UploadsService) {}
@@ -36,30 +41,9 @@ export class UploadsController {
   @ApiBearerAuth()
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: diskStorage({
-        destination: (
-          _req: Express.Request,
-          _file: Express.Multer.File,
-          cb: (error: Error | null, destination: string) => void,
-        ): void => {
-          if (!existsSync(uploadDirectory)) {
-            mkdirSync(uploadDirectory, { recursive: true });
-          }
-          cb(null, uploadDirectory);
-        },
-        filename: (
-          _req: Express.Request,
-          file: Express.Multer.File,
-          cb: (error: Error | null, filename: string) => void,
-        ): void => {
-          const mime = file.mimetype.toLowerCase();
-          const safeExt = ALLOWED_MIME_EXT_MAP[mime] ?? '.png';
-          const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-          cb(null, `img-${uniqueSuffix}${safeExt}`);
-        },
-      }),
+      storage: memoryStorage(),
       limits: {
-        fileSize: 10 * 1024 * 1024,
+        fileSize: MAX_UPLOAD_BYTES,
       },
       fileFilter: (
         _req: Express.Request,
@@ -69,8 +53,7 @@ export class UploadsController {
         const mime = file.mimetype.toLowerCase();
         const rawExt = extname(file.originalname).toLowerCase();
 
-        // Strictly disallow SVG and non-standard image types to prevent Stored XSS / RCE
-        if (!ALLOWED_MIME_EXT_MAP[mime] || !ALLOWED_EXTENSIONS.has(rawExt)) {
+        if (!ALLOWED_MIME_TYPES.has(mime) || !ALLOWED_EXTENSIONS.has(rawExt)) {
           cb(
             new BadRequestException(
               'Only standard image files (.jpg, .jpeg, .png, .gif, .webp) are allowed',
@@ -83,7 +66,33 @@ export class UploadsController {
       },
     }),
   )
-  uploadFile(@UploadedFile() file: Express.Multer.File): UploadResult {
+  async uploadFile(
+    @UploadedFile() file: Express.Multer.File,
+  ): Promise<UploadResult> {
     return this.uploadsService.handleFileUpload(file);
+  }
+
+  @Get(':filename')
+  @SkipThrottle()
+  async getFile(
+    @Param('filename') filename: string,
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<void> {
+    const asset = await this.uploadsService.getAssetByFilename(filename);
+    const etag = `"${asset.sha256}"`;
+
+    res.setHeader('ETag', etag);
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+
+    if (req.headers['if-none-match'] === etag) {
+      res.status(304).end();
+      return;
+    }
+
+    res.setHeader('Content-Type', asset.mimeType);
+    res.setHeader('Content-Length', String(asset.data.length));
+    res.status(200).send(asset.data);
   }
 }
